@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer churn, lifetime value and next purchase from an order database | tabSutra</title>
+<meta name="description" content="How e-commerce teams predict churn, spend and next purchases today by flattening their order database into a feature table, and how tabSutra reads customers, orders, products and reviews as they are.">
+<link rel="canonical" href="https://tabsutra.com/case-studies/ecommerce-customer-prediction/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Customer churn, lifetime value and next purchase from an order database">
+<meta property="og:description" content="How e-commerce teams predict churn, spend and next purchases today by flattening their order database into a feature table, and how tabSutra reads customers, orders, products and reviews as they are.">
+<meta property="og:url" content="https://tabsutra.com/case-studies/ecommerce-customer-prediction/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/case-studies/ecommerce-customer-prediction/#page",
+      "url": "https://tabsutra.com/case-studies/ecommerce-customer-prediction/",
+      "name": "Customer churn, lifetime value and next purchase from an order database",
+      "description": "How e-commerce teams predict churn, spend and next purchases today by flattening their order database into a feature table, and how tabSutra reads customers, orders, products and reviews as they are.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Case studies",
+          "item": "https://tabsutra.com/case-studies/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "E-commerce customers",
+          "item": "https://tabsutra.com/case-studies/ecommerce-customer-prediction/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do we need to build a feature table?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You send the tables and their keys, and describe the question. tabSutra builds the past examples from the database at the dates you choose."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do we define churn?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "As no order within a window you choose, such as 30 days for groceries or a year for furniture. The definition matters more than the model. It is worth trying a few windows and looking at what each one predicts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can we check it on past data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Stand at a past date, predict, and compare the predictions with what happened afterwards. The model uses only what was known on that date."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it read text, such as reviews?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Review text and product descriptions are read as text columns, next to the ratings and prices."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is our data handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/" aria-current="page">Case studies</a></li>
+        <li><a href="../../structured-fm/">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../case-studies/">Case studies</a> / E-commerce customers</nav>
+    <p class="eyebrow">Case study · E-commerce</p>
+    <h1>Churn, spend and next purchase from an order database</h1>
+    <p class="lede">An online retailer wants to know which customers will stop buying, how much each will spend, and what each will buy next. The answers sit in its order database. This page shows how these questions are answered today, and how tabSutra answers them from the database as it is.</p>
+    <div class="facts">
+      <div><b>Industry</b><span>Online retail, marketplaces and subscription commerce</span></div>
+      <div><b>Question</b><span>Will a customer stop buying? How much will they spend? What will they buy next?</span></div>
+      <div><b>Data</b><span>Customers, orders, order lines, products, reviews and returns</span></div>
+      <div><b>Output</b><span>A probability, a spend forecast with a range, or a ranked list, for each customer</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>The business problem</h2>
+      <div>
+        <p>An online retailer has millions of customers and tens of thousands of products. Every month it decides whom to send an offer to, which customers to try to win back, and what to show each one.</p>
+        <p>Each of these decisions rests on a prediction about a customer. Will they stop buying? How much will they spend? What will they buy next?</p>
+        <h3>What makes it hard</h3>
+        <ul>
+          <li><strong>The data is spread across tables.</strong> Customers, orders, order lines, products, reviews and returns sit in separate tables, joined by keys.</li>
+          <li><strong>What matters is often a few joins away.</strong> Whether a customer's last order was returned, or whether the products they buy are being dropped from the range, sits two or three tables away from the customer.</li>
+          <li><strong>Most customers have few orders.</strong> A large share of customers have bought once or twice. There is little of their own history to go on.</li>
+          <li><strong>Spend is lumpy.</strong> Many customers spend nothing in a given month, and a few spend a lot.</li>
+          <li><strong>Churn has no clear date.</strong> Customers rarely close an account. They just stop buying, so churn has to be defined over a window.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>The data a retailer usually has</h2>
+      <div>
+        <p>All of it sits in the order database, which most retailers already keep in a warehouse.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Table</th><th scope="col">Example</th><th scope="col">When it is known</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Customers</th><td data-label="Example">Sign-up date, region, channel</td><td data-label="When it is known">At sign-up, updated rarely</td></tr>
+              <tr><th scope="row">Orders</th><td data-label="Example">Order date, total, payment method, discount used</td><td data-label="When it is known">When the order is placed</td></tr>
+              <tr><th scope="row">Order lines</th><td data-label="Example">Product, quantity, price</td><td data-label="When it is known">When the order is placed</td></tr>
+              <tr><th scope="row">Products</th><td data-label="Example">Category, brand, price, description</td><td data-label="When it is known">Fixed, with price changes</td></tr>
+              <tr><th scope="row">Reviews</th><td data-label="Example">Rating and text</td><td data-label="When it is known">When the review is written</td></tr>
+              <tr><th scope="row">Returns</th><td data-label="Example">Product returned and the reason</td><td data-label="When it is known">Days or weeks after the order</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>How it is solved today</h2>
+      <div>
+        <p>The usual approach is a feature table and a boosted tree model for each question.</p>
+        <ol class="steps">
+          <li>An analyst defines the question, such as no order in the next 90 days, and picks a set of past dates to learn from.</li>
+          <li>For each customer and date, the tables are joined and rolled up into one row: orders in the last 30, 90 and 365 days, total spend, days since the last order, share of orders with a discount, favourite category, and so on. A mature feature table has hundreds of columns.</li>
+          <li>A boosted tree model is trained on that table. Churn, spend and next purchase each get their own feature table and model.</li>
+          <li>Next-purchase recommendations come from a separate system, such as collaborative filtering.</li>
+          <li class="again">When the business adds a table, such as returns or app visits, the feature work starts again.</li>
+        </ol>
+        <h3>Where it falls short</h3>
+        <ul>
+          <li>Rolling up a customer's orders into counts and averages loses which products were bought, and in what order.</li>
+          <li>Signals that sit several joins away, such as the return rate of the products a customer buys, are used only if someone thinks of them and builds them.</li>
+          <li>Customers with one or two orders get rows that are mostly zeros.</li>
+          <li>Each question needs its own feature table, model and maintenance.</li>
+          <li>A rolling window built at the wrong date leaks future orders into the past. Such leaks are easy to make and hard to find.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How tabSutra solves it</p>
+        <h2 class="sec-title">The database goes in as it is</h2>
+        <p class="intro">You send the tables and say how they are joined. You describe the question, for example the total spend of each customer in the next 30 days, and the date to stand at. tabSutra builds the past examples from the database itself and predicts for each customer.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Your tables</h3>
+          <table><thead><tr><th>Table</th><th>Rows</th><th>Joined by</th></tr></thead><tbody><tr><td>Customers</td><td>1.2M</td><td>customer</td></tr><tr><td>Orders</td><td>9.8M</td><td>customer</td></tr><tr><td>Order lines</td><td>31M</td><td>order, product</td></tr><tr><td>Products</td><td>64k</td><td>product</td></tr><tr><td>Reviews</td><td>2.1M</td><td>customer, product</td></tr></tbody></table>
+          <p class="cap">Each table as it is, with its keys.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Follows the keys from each customer to their orders, products and reviews</li>
+            <li>Reads each table as it stood on the date of the prediction</li>
+            <li>Answers churn, spend and next purchase with the same model</li>
+            <li>Builds the past examples from the database, with no leakage</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Next 30 days, as of 1 December</h3>
+          <table><thead><tr><th>Customer</th><th>Churn</th><th>Spend, median</th><th>Spend, mean</th></tr></thead><tbody><tr><td>C-10482</td><td>0.12</td><td>$64</td><td>$81</td></tr><tr><td>C-22719</td><td>0.71</td><td>$0</td><td>$9</td></tr><tr><td>C-30155 <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td class="hl">0.38</td><td class="hl">$18</td><td class="hl">$33</td></tr></tbody></table>
+          <p class="cap">Plus a ranked list of the products each customer is likely to buy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="flattening">
+    <div class="wrap prose">
+      <h2>Why flattening loses signal</h2>
+      <div>
+        <p>A feature table gives each customer one row. Everything about their orders, the products in them and the reviews they wrote has to be squeezed into numbers on that row.</p>
+        <p>Take two customers who each placed four orders worth $200 in the last year. In the feature table they look the same. In the database, one bought from categories that are growing and rated the products highly. The other bought products that were later dropped from the range, and returned two of them. The second customer is far more likely to leave.</p>
+        <p>tabSutra follows the keys from each customer to their orders, to the products in them, and to the other customers who bought the same products. It reads directly the signal that a feature table drops.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>New and occasional customers</h2>
+      <div>
+        <p>A customer with one order has almost nothing of their own to go on. In a feature table, most of their columns are zero.</p>
+        <p>tabSutra reads what that one order tells it: what was bought, at what price, with what discount, and how other buyers of the same products behaved afterwards. A new customer is compared with customers who started the same way.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>Spend, and what to buy next</h2>
+      <div>
+        <p>Many customers spend nothing in a given month, and a few spend a lot. So the median of a customer's predicted spend is often zero, while the mean is above it. Use the mean for totals, such as a revenue forecast for a region, because means add up and medians do not. Use the range to see how uncertain one customer's spend is.</p>
+        <p>The same model ranks the products each customer is likely to buy next, with a probability for each.</p>
+        <p>In some businesses, such as groceries, people mostly buy the same things again, and a simple rule that repeats past purchases is hard to beat. In others, such as fashion or books, people rarely buy the same item twice. Comparing with that rule on your own data shows which kind of business you are in.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="public-data">
+    <div class="wrap prose">
+      <h2>Public data with the same shape</h2>
+      <div>
+        <p>These public datasets have the same shape as the problem. They are listed so that the approach can be checked on open data.</p>
+        <div class="card compare-card">
+          <table class="compare two plain pub">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Source</th><th scope="col">What it tests</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">rel-amazon: user churn, user lifetime value</th><td data-label="Source">RelBench</td><td data-label="What it tests">Churn and spend of an online store's customers, from customers, products and reviews</td></tr>
+              <tr><th scope="row">rel-amazon: item churn, item lifetime value</th><td data-label="Source">RelBench</td><td data-label="What it tests">Which products will stop selling, and how much each will sell</td></tr>
+              <tr><th scope="row">rel-amazon: user-item purchase</th><td data-label="Source">RelBench</td><td data-label="What it tests">Which products each customer will buy next</td></tr>
+              <tr><th scope="row">rel-hm: user churn, item sales</th><td data-label="Source">RelBench</td><td data-label="What it tests">Churn and article sales for a fashion retailer, from customers, articles and transactions</td></tr>
+              <tr><th scope="row">rel-hm: user-item purchase</th><td data-label="Source">RelBench</td><td data-label="What it tests">Next purchases in fashion, where repeat purchases are rare</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>RelBench reports results for boosted trees on a flat feature table, which is the comparison that matters here. Customers with one or two orders can be scored as a separate group, to test the new-customer case.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Side by side</p>
+        <h2 class="sec-title">Feature table compared with tabSutra</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col"></th><th scope="col">Feature table with boosted trees</th><th scope="col">tabSutra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Work before the first prediction</th><td data-label="Feature table with boosted trees">Joins, roll-ups and a feature table for each question</td><td data-label="tabSutra" class="us">The tables, and a description of the question</td></tr>
+              <tr><th scope="row">Signals several joins away</th><td data-label="Feature table with boosted trees">Used only if someone builds a feature for them</td><td data-label="tabSutra" class="us">Read by following the keys</td></tr>
+              <tr><th scope="row">Order and product detail</th><td data-label="Feature table with boosted trees">Rolled up into counts and averages</td><td data-label="tabSutra" class="us">Kept</td></tr>
+              <tr><th scope="row">New and occasional customers</th><td data-label="Feature table with boosted trees">Rows of mostly zeros</td><td data-label="tabSutra" class="us">Compared with customers who started the same way</td></tr>
+              <tr><th scope="row">Churn, spend and next purchase</th><td data-label="Feature table with boosted trees">Three feature tables and models, plus a recommender</td><td data-label="tabSutra" class="us">One model</td></tr>
+              <tr><th scope="row">A new table, such as returns</th><td data-label="Feature table with boosted trees">The feature work starts again</td><td data-label="tabSutra" class="us">The table and its keys are added</td></tr>
+              <tr><th scope="row">Leakage from wrong dates</th><td data-label="Feature table with boosted trees">Easy to make, hard to find</td><td data-label="tabSutra" class="us">Each table read as it stood on the date</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Benefits</p>
+        <h2 class="sec-title">What the business gets</h2>
+      </div>
+      <div class="fits">
+        <div class="card"><h3>Answers in hours</h3><p>A new question is described, not engineered. The first answer does not wait for a feature table.</p></div>
+        <div class="card"><h3>More signal from the same data</h3><p>Products, returns and reviews several joins away are read, not dropped.</p></div>
+        <div class="card"><h3>New customers covered</h3><p>Customers with one or two orders get predictions based on how similar customers behaved.</p></div>
+        <div class="card"><h3>One model for every customer question</h3><p>Churn, spend and next purchase come from the same model, on the same database.</p></div>
+        <div class="card"><h3>Totals that add up</h3><p>Each customer has a mean and a range, so regional and campaign totals can be built from them.</p></div>
+        <div class="card"><h3>No leakage by construction</h3><p>Every prediction uses the tables as they stood on its date.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="faq">
+    <div class="wrap prose">
+      <h2>Questions</h2>
+      <div>
+        <div class="faq">
+        <details class="card"><summary>Do we need to build a feature table?</summary><p>No. You send the tables and their keys, and describe the question. tabSutra builds the past examples from the database at the dates you choose.</p></details>
+        <details class="card"><summary>How do we define churn?</summary><p>As no order within a window you choose, such as 30 days for groceries or a year for furniture. The definition matters more than the model. It is worth trying a few windows and looking at what each one predicts.</p></details>
+        <details class="card"><summary>Can we check it on past data?</summary><p>Yes. Stand at a past date, predict, and compare the predictions with what happened afterwards. The model uses only what was known on that date.</p></details>
+        <details class="card"><summary>Can it read text, such as reviews?</summary><p>Yes. Review text and product descriptions are read as text columns, next to the ratings and prices.</p></details>
+        <details class="card"><summary>How is our data handled?</summary><p>Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="related">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Related</p>
+          <h2 class="sec-title">Other case studies</h2>
+        </div>
+        <a class="btn line" href="../../case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case" href="../../case-studies/retail-demand-forecasting/">
+          <div class="body">
+            <div class="top">
+              <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></span>
+              <span class="tag">Retail and grocery</span>
+            </div>
+            <h3>Demand forecasting for every SKU in every store</h3>
+            <p>A grocery chain plans orders for tens of thousands of SKUs across hundreds of stores, every week. Most of these series are short, sparse or new.</p>
+            <dl>
+              <div><dt>Today</dt><dd>One model per category, or one boosted-tree model with hundreds of hand-built lag, promotion and calendar features. New SKUs are planned by hand.</dd></div>
+              <div><dt>With tabSutra</dt><dd class="us">Sales, prices, promotions and product details go in as they are. One model forecasts every SKU and store, with a range, including new launches.</dd></div>
+            </dl>
+            <span class="arrow">Read the case study</span>
+          </div>
+        </a>
+<a class="card case" href="../../case-studies/credit-scoring/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span>
+            <span class="tag">Lending</span>
+          </div>
+          <h3>Credit scoring for thin files and new portfolios</h3>
+          <p>A new product or market starts with a few hundred loans. Many applicants have little credit history.</p>
+          <dl>
+            <div><dt>Today</dt><dd>A scorecard needs thousands of past loans. Payment histories are flattened into summary features.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">A new portfolio is scored from its first loans. Each account's payments are read as a sequence.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/predictive-maintenance/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3V10l5 3V6h3v14z"/><path d="M17 20V3h3v17"/><path d="M2 20h20"/></svg></span>
+            <span class="tag">Manufacturing</span>
+          </div>
+          <h3>Failure prediction for equipment</h3>
+          <p>Machines report sensor readings, alarms and maintenance logs at uneven intervals.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Fixed thresholds on single sensors, or a separate model for each machine type.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Sensors, alarms and maintenance history are read together to predict the time to failure, with a range.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Ask your order database a question</h2>
+      <p>API access is open to teams on request. The documentation has a worked example for churn, spend and next purchase on a retail database.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com/use-cases/retail-customers">Read the customer database guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

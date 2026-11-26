@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The tabSutra model: one foundation model for tabular, time series and relational data | tabSutra</title>
+<meta name="description" content="How tabSutra works: one pretrained model that reads time series, tables, sequences and databases as context, and predicts forecasts, probabilities, values and recommendations without training.">
+<link rel="canonical" href="https://tabsutra.com/model/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="The tabSutra model: one foundation model for tabular, time series and relational data">
+<meta property="og:description" content="How tabSutra works: one pretrained model that reads time series, tables, sequences and databases as context, and predicts forecasts, probabilities, values and recommendations without training.">
+<meta property="og:url" content="https://tabsutra.com/model/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/model/#page",
+      "url": "https://tabsutra.com/model/",
+      "name": "The tabSutra model: one foundation model for tabular, time series and relational data",
+      "description": "How tabSutra works: one pretrained model that reads time series, tables, sequences and databases as context, and predicts forecasts, probabilities, values and recommendations without training.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Model",
+          "item": "https://tabsutra.com/model/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../model/" aria-current="page">Model</a></li>
+        <li><a href="../case-studies/">Case studies</a></li>
+        <li><a href="../structured-fm/">Structured FM</a></li>
+        <li><a href="../deployment/">Deployment</a></li>
+        <li><a href="../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / Model</nav>
+    <p class="eyebrow">The model</p>
+    <h1>One pretrained model for business data</h1>
+    <p class="lede">tabSutra is one foundation model for time series, tables, sequences and databases. It was pretrained once, on a very large number of tables. It reads your data as context and predicts from it, without training a model for your task.</p>
+    <div class="facts">
+      <div><b>Pretrained once</b><span>Its weights do not change for your data</span></div>
+      <div><b>Reads</b><span>Time series, tables, sequences and databases</span></div>
+      <div><b>Predicts</b><span>Forecasts, probabilities, values with ranges, recommendations</span></div>
+      <div><b>Access</b><span>A hosted API, on request</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How it works</p>
+        <h2 class="sec-title">Your rows are the context, not training data</h2>
+        <p class="intro">Every prediction uses two sets of rows. Context rows have a known answer, like a training set in classic machine learning. Rows to predict have no answer yet. The model reads the context in one pass and predicts the rest.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Context rows</h3>
+          <table><thead><tr><th>Applicant</th><th>Income</th><th>Loan</th><th>Bad in 12 months</th></tr></thead><tbody><tr><td>A-1001</td><td>$4,200</td><td>$12,000</td><td>no</td></tr><tr><td>A-1002</td><td>$2,900</td><td>$15,000</td><td>yes</td></tr><tr><td>A-1003</td><td>$6,100</td><td>$8,000</td><td>no</td></tr><tr><td>A-1004</td><td>$3,300</td><td>$20,000</td><td>no</td></tr></tbody></table>
+          <p class="cap">Past cases with a known answer.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Reads the context rows in one pass</li>
+            <li>Compares each new row with what it read</li>
+            <li>Uses only what was known before each row's date</li>
+            <li>Keeps its pretrained weights fixed</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Rows to predict</h3>
+          <table><thead><tr><th>Applicant</th><th>Bad in 12 months</th></tr></thead><tbody><tr><td>A-2001</td><td>0.21</td></tr><tr><td>A-2002</td><td>0.06</td></tr><tr><td>A-2003</td><td class="hl">0.44</td></tr></tbody></table>
+          <p class="cap">A probability for each new row, with its reasons.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="practice">
+    <div class="wrap prose">
+      <h2>What this means in practice</h2>
+      <div>
+        <p>Reading a context is one pass of the model over your rows, not a training run. There is nothing to tune.</p>
+        <p>You can change the context, for example by adding last week's rows, and predict again straight away.</p>
+        <p>The context is part of the input. A different set of context rows can give different predictions, in the same way that a different training set gives a different model.</p>
+        <p>The model brings what it learned in pretraining to every new table. This is why it gives useful predictions on small tables, where a model trained from scratch has too little to learn from.</p>
+        <p>With a long history, the model can also be fine-tuned on your data for higher accuracy. This is optional.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="data">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">What it reads</p>
+        <h2 class="sec-title">Four kinds of data, one model</h2>
+        <p class="intro">The same model reads every kind. What changes from one use to the next is the data you send, not the model.</p>
+      </div>
+      <div class="kinds">
+        <div class="card">
+          <svg viewBox="0 0 220 74" aria-hidden="true">
+          <path d="M4 50 C 24 30, 34 58, 54 40 S 84 22, 104 36 S 134 52, 154 30 S 194 20, 216 26" fill="none" stroke="#11615F" stroke-width="2.4"/>
+          <path d="M4 64 C 24 58, 34 68, 54 61 S 84 52, 104 58 S 134 66, 154 55 S 194 50, 216 53" fill="none" stroke="#1C8A85" stroke-opacity=".5" stroke-width="1.7"/>
+          <path d="M4 22 C 24 16, 34 30, 54 20 S 84 8, 104 16 S 134 26, 154 12 S 194 6, 216 8" fill="none" stroke="#1C8A85" stroke-opacity=".3" stroke-width="1.7"/>
+        </svg>
+          <h3>Time series</h3>
+          <p>One or many series measured at regular steps, with inputs known ahead such as prices, promotions and weather forecasts, and inputs known only for the past.</p>
+          <p class="uses"><b>Typical uses</b>Demand per item and store, energy load, solar and wind output, call volumes</p>
+          <a class="arrow" href="https://docs.tabsutra.com/guides/forecasting">Forecasting guide</a>
+        </div>
+        <div class="card">
+          <svg viewBox="0 0 220 74" aria-hidden="true">
+          <g fill="none" stroke="#11615F" stroke-opacity=".45" stroke-width="1.2">
+            <rect x="4" y="4" width="212" height="66" rx="7"/>
+            <line x1="4" y1="20" x2="216" y2="20"/><line x1="4" y1="37" x2="216" y2="37"/><line x1="4" y1="54" x2="216" y2="54"/>
+            <line x1="57" y1="4" x2="57" y2="70"/><line x1="110" y1="4" x2="110" y2="70"/><line x1="163" y1="4" x2="163" y2="70"/>
+          </g>
+          <path d="M11 4 H209 A7 7 0 0 1 216 11 V20 H4 V11 A7 7 0 0 1 11 4 Z" fill="#11615F" fill-opacity=".12"/>
+          <rect x="163" y="37" width="53" height="17" fill="#F4A41E" fill-opacity=".6"/>
+        </svg>
+          <h3>Tables</h3>
+          <p>One row per case, with no order between the rows. Numbers, categories, dates and text in any mix, missing values included.</p>
+          <p class="uses"><b>Typical uses</b>Credit applications, insurance claims, churn, property prices, quality control</p>
+          <a class="arrow" href="https://docs.tabsutra.com/guides/tables">Tables guide</a>
+        </div>
+        <div class="card">
+          <svg viewBox="0 0 220 74" aria-hidden="true">
+          <g stroke="#11615F" stroke-opacity=".22" stroke-width="1.4">
+            <line x1="4" y1="12" x2="216" y2="12"/><line x1="4" y1="37" x2="216" y2="37"/><line x1="4" y1="62" x2="216" y2="62"/>
+          </g>
+          <g fill="#11615F">
+            <circle cx="20" cy="12" r="4.5"/><circle cx="58" cy="12" r="4.5"/><circle cx="74" cy="12" r="4.5"/><circle cx="130" cy="12" r="4.5"/>
+            <circle cx="96" cy="37" r="4.5"/><circle cx="112" cy="37" r="4.5"/><circle cx="128" cy="37" r="4.5"/><circle cx="144" cy="37" r="4.5"/><circle cx="160" cy="37" r="4.5"/><circle cx="176" cy="37" r="4.5"/>
+            <circle cx="40" cy="62" r="4.5"/><circle cx="150" cy="62" r="4.5"/>
+          </g>
+          <g fill="#F4A41E"><circle cx="202" cy="12" r="5"/><circle cx="202" cy="37" r="5"/><circle cx="202" cy="62" r="5"/></g>
+        </svg>
+          <h3>Sequences</h3>
+          <p>Rows in a known order, usually dated, often many per customer, account, vehicle or machine. Each row reads the earlier rows of its own group, and nothing after it.</p>
+          <p class="uses"><b>Typical uses</b>Behaviour scores, collections, battery health, equipment failure</p>
+          <a class="arrow" href="https://docs.tabsutra.com/guides/sequences">Sequences guide</a>
+        </div>
+        <div class="card">
+          <svg viewBox="0 0 220 74" aria-hidden="true">
+          <g fill="#FFFFFF" stroke="#11615F" stroke-opacity=".5" stroke-width="1.2">
+            <rect x="4" y="26" width="56" height="44" rx="6"/>
+            <rect x="82" y="4" width="56" height="54" rx="6"/>
+            <rect x="160" y="26" width="56" height="44" rx="6"/>
+          </g>
+          <g stroke="#11615F" stroke-opacity=".35" stroke-width="1.2">
+            <line x1="4" y1="40" x2="60" y2="40"/><line x1="4" y1="55" x2="60" y2="55"/>
+            <line x1="82" y1="18" x2="138" y2="18"/><line x1="82" y1="31" x2="138" y2="31"/><line x1="82" y1="44" x2="138" y2="44"/>
+            <line x1="160" y1="40" x2="216" y2="40"/><line x1="160" y1="55" x2="216" y2="55"/>
+          </g>
+          <g fill="none" stroke="#F4A41E" stroke-width="2"><path d="M60 47 C 71 47, 71 24, 82 24"/><path d="M138 37 C 149 37, 149 48, 160 48"/></g>
+        </svg>
+          <h3>Databases</h3>
+          <p>Relational data in several tables joined by keys. The model follows the keys itself, and reads each table as it stood on the date of the prediction.</p>
+          <p class="uses"><b>Typical uses</b>Customer churn and lifetime value, product sales, next purchase recommendations</p>
+          <a class="arrow" href="https://docs.tabsutra.com/guides/databases">Databases guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="cells">
+    <div class="wrap prose">
+      <h2>Every kind of cell</h2>
+      <div>
+        <p>Each cell is read as what it is: a number, a category, a date, a text, an image, an audio file, a document or an embedding. Numbers do not need scaling, categories do not need encoding, and missing values do not need filling.</p>
+        <p>Text and media are turned into a few numeric columns by frozen embedding models, and then read like any other column.</p>
+        <p>Dates are read relative to the row's own date. An account-opening date on a row dated 31 October tells the model how long the account had been open on that day.</p>
+        <p>The model does not read column names. A table with English column names and the same table with column names in another language give the same predictions.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="predicts">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">What it predicts</p>
+        <h2 class="sec-title">Four kinds of prediction</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col"></th><th scope="col">What you get</th><th scope="col">Example</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Forecasts</th><td data-label="What you get">A predicted distribution for every future step of every series</td><td data-label="Example">Daily demand for each item in each store for the next 28 days</td></tr>
+              <tr><th scope="row">Probabilities</th><td data-label="What you get">A probability for each class, for 2 to 32 classes</td><td data-label="Example">Will this loan go bad within 12 months?</td></tr>
+              <tr><th scope="row">Values with ranges</th><td data-label="What you get">A full predicted distribution, with its mean, median and any quantile</td><td data-label="Example">How much will this customer spend next month?</td></tr>
+              <tr><th scope="row">Recommendations</th><td data-label="What you get">A ranked list of items for each customer, with a probability for each</td><td data-label="Example">Which products will this customer buy next week?</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="invariance">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Built for production data</p>
+        <h2 class="sec-title">The same answer, however the data is laid out</h2>
+        <p class="intro">Many models change their predictions when the same data is laid out differently. tabSutra does not, in these ways.</p>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Change</th><th scope="col">Effect on the predictions</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">The rows come in a different order</th><td data-label="Effect on the predictions">None</td></tr>
+              <tr><th scope="row">The columns come in a different order</th><td data-label="Effect on the predictions">None</td></tr>
+              <tr><th scope="row">The columns have different names, in any language</th><td data-label="Effect on the predictions">None. Column names are not read.</td></tr>
+              <tr><th scope="row">The categories of a column have different names</th><td data-label="Effect on the predictions">None. Category names are not used.</td></tr>
+              <tr><th scope="row">An input is in other units, such as dollars or thousands of dollars</th><td data-label="Effect on the predictions">None. Predictions of a target come back in its own units.</td></tr>
+              <tr><th scope="row">The same request is sent twice</th><td data-label="Effect on the predictions">None. There is no random step at prediction time.</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="messy">
+    <div class="wrap prose">
+      <h2>Real business data, without a cleaning step</h2>
+      <div>
+        <p>Real tables are not clean. The model copes with the usual problems of business data:</p>
+        <ul>
+          <li>missing values, including columns that are mostly empty and values that go missing for a reason;</li>
+          <li>codes such as -999 written in place of a missing value;</li>
+          <li>id columns, near-constant columns and columns of pure noise;</li>
+          <li>duplicated and derived columns, such as a total next to its parts;</li>
+          <li>skewed numbers with extreme values, and counts with many zeros;</li>
+          <li>rare outcomes, such as a default rate below 1%;</li>
+          <li>fields that were added or retired part way through a history.</li>
+        </ul>
+        <p>Cleaning still helps where you know the cause of a problem. If you know that -999 means missing, say so. But a first prediction does not wait for it.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="time">
+    <div class="wrap prose">
+      <h2>Time is respected</h2>
+      <div>
+        <p>When you name the column that holds the date, the model never uses what happened after a row's date to predict that row.</p>
+        <p>Each row also carries the time its answer became known. An answer enters the context only once it was known. A 12-month outcome counts only after its 12 months have passed.</p>
+        <p>Back-tests built this way show how the model would have done in real use, not better.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="explain">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Explanations</p>
+        <h2 class="sec-title">Reasons with every prediction</h2>
+        <p class="intro">Any prediction can come with the inputs that moved it, with the size and direction of each effect. Credit teams turn these into reason codes. Analysts use them to check that a forecast rests on sensible inputs.</p>
+      </div>
+      <div class="card chart-card" style="max-width:820px">
+        <div class="contrib">
+          <div class="head"><span>Applicant A-2001: probability of going bad</span><span>baseline 0.06 &rarr; prediction 0.21</span></div>
+            <div class="row"><span><b>Bureau score</b> = 688</span><span class="track"><span class="mid"></span><i style="left:50%;width:44%;background:var(--marigold)"></i></span><b class="num">+0.07</b></div>
+            <div class="row"><span><b>Credit enquiries, last 6 months</b> = 4</span><span class="track"><span class="mid"></span><i style="left:50%;width:31%;background:var(--marigold)"></i></span><b class="num">+0.05</b></div>
+            <div class="row"><span><b>Monthly debt payments</b> = $1,250</span><span class="track"><span class="mid"></span><i style="left:50%;width:19%;background:var(--marigold)"></i></span><b class="num">+0.03</b></div>
+            <div class="row"><span><b>Employment</b> = self-employed</span><span class="track"><span class="mid"></span><i style="left:50%;width:12%;background:var(--marigold)"></i></span><b class="num">+0.02</b></div>
+            <div class="row"><span><b>Income</b> = $3,100 a month</span><span class="track"><span class="mid"></span><i style="left:44%;width:6%;background:var(--indigo-500)"></i></span><b class="num">-0.01</b></div>
+        </div>
+      </div>
+      <p style="margin-top:12px;font-size:14.5px;color:var(--faint)">An example explanation. Amber inputs raised the probability, teal inputs lowered it.</p>
+    </div>
+  </section>
+  <section class="tight" id="releases">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Releases</p>
+        <h2 class="sec-title">Current release</h2>
+      </div>
+      <div class="release">
+        <div class="card">
+          <span class="pill" style="background:var(--indigo-100);color:var(--indigo-700)">Released</span>
+          <h3>tabSutra-39M-v1.0</h3>
+          <p class="tagline">Our first model, for time-series forecasting. It forecasts every horizon in one pass and gives a range with each forecast.</p>
+          <p class="tagline" style="margin-top:12px">It is used zero-shot. The model sees only the history of each series and is not trained on it. It was pretrained on synthetic data only, so no benchmark data, and no real-world data, was part of its training.</p>
+          <ul class="chips">
+            <li>39.1M parameters</li><li>Zero-shot</li><li>Synthetic data only</li><li>Quantile forecasts</li><li>All horizons in one pass</li>
+          </ul>
+          <div class="links">
+            <a class="arrow" href="https://huggingface.co/tabsutra/tabSutra_39M_v1.0">Model card on Hugging Face</a>
+            <a class="arrow" href="https://github.com/tabsutra">GitHub</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.2rem;margin-top:0">Benchmark results</h3>
+          <p class="tagline">Lower is better for both metrics. GIFT-Eval-CTX reports MASE only.</p>
+          <table class="bench">
+            <thead><tr><th scope="col">Benchmark</th><th scope="col">MASE</th><th scope="col">CRPS</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval">GIFT-Eval</a></td><td class="num">0.778</td><td class="num">0.532</td></tr>
+              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval-CTX">GIFT-Eval-CTX</a><small>History only</small></td><td class="num">0.791</td><td class="num">–</td></tr>
+              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval-CTX">GIFT-Eval-CTX</a><small>With three fixed rules that use the context: value limits, level shifts and spikes</small></td><td class="num">0.627</td><td class="num">–</td></tr>
+              <tr><td>BOOM<small>Self-evaluated with the Toto repository's leaderboard code</small></td><td class="num">0.671</td><td class="num">0.396</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="limits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Limits</p>
+        <h2 class="sec-title">What one request takes</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Classes in a classification</th><td data-label="Value">2 to 32</td></tr>
+              <tr><th scope="row">Quantiles of a forecast or value</th><td data-label="Value">Any level from 0.1% to 99.9%</td></tr>
+              <tr><th scope="row">Context rows</th><td data-label="Value">No fixed limit. Time grows with rows and columns.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p style="margin-top:14px;color:var(--muted)">Request size, rows per database and requests per minute depend on your account. The <a class="arrow" href="https://docs.tabsutra.com/reference/limits">limits page</a> in the documentation has the details.</p>
+    </div>
+  </section>
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Try the model on your own data</h2>
+      <p>API access is open to teams on request. The documentation covers every endpoint, with sample data for each use case.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com">Read the docs</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../model/">Model</a></li>
+        <li><a href="../deployment/">Deployment</a></li>
+        <li><a href="../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../structured-fm/">Three ways compared</a></li>
+        <li><a href="../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

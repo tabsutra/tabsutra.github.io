@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment: tabSutra as a hosted API | tabSutra</title>
+<meta name="description" content="tabSutra is available as a hosted API: send JSON, CSV or Parquet over HTTPS and get predictions back in the same call. How it works, how your data is handled, and how to request access.">
+<link rel="canonical" href="https://tabsutra.com/deployment/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Deployment: tabSutra as a hosted API">
+<meta property="og:description" content="tabSutra is available as a hosted API: send JSON, CSV or Parquet over HTTPS and get predictions back in the same call. How it works, how your data is handled, and how to request access.">
+<meta property="og:url" content="https://tabsutra.com/deployment/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/deployment/#page",
+      "url": "https://tabsutra.com/deployment/",
+      "name": "Deployment: tabSutra as a hosted API",
+      "description": "tabSutra is available as a hosted API: send JSON, CSV or Parquet over HTTPS and get predictions back in the same call. How it works, how your data is handled, and how to request access.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Deployment",
+          "item": "https://tabsutra.com/deployment/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../model/">Model</a></li>
+        <li><a href="../case-studies/">Case studies</a></li>
+        <li><a href="../structured-fm/">Structured FM</a></li>
+        <li><a href="../deployment/" aria-current="page">Deployment</a></li>
+        <li><a href="../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / Deployment</nav>
+    <p class="eyebrow">Deployment</p>
+    <h1>A hosted API, with access on request</h1>
+    <p class="lede">tabSutra is available as a hosted API. You send your data over HTTPS and get predictions back in the same call. There is nothing to install and no server to run.</p>
+    <div class="facts">
+      <div><b>Access</b><span>On request, with an API key</span></div>
+      <div><b>Formats</b><span>JSON, CSV and Parquet, over HTTPS</span></div>
+      <div><b>AI assistants</b><span>Callable over MCP</span></div>
+      <div><b>Your data</b><span>Used only to answer your request</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section id="how">
+    <div class="wrap prose">
+      <h2>How it works</h2>
+      <div>
+        <p>Every request carries the data and the question. For a table, the question is the column to predict. For a time series, it is the series and the horizon. For a database, it is a prediction described as a task, such as the spend of each customer in the next 30 days.</p>
+        <p>A context you send can be kept for a limited time, so that several predictions can be made without sending it again.</p>
+        <p>Every response comes with a report: the type read for each column, the columns that were not used, and the time taken.</p>
+        <p>Time series, tables, sequences and databases all go through the same API.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="data">
+    <div class="wrap prose">
+      <h2>Your data</h2>
+      <div>
+        <p>Your rows are used only to answer the request you send. They are not used to train the model.</p>
+        <p>A context or a database that you send stays in memory for a limited time, so that you can make several predictions without sending it again. You can delete it at any time.</p>
+        <p>The model does not keep anything from one context to the next.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="calls">
+    <div class="wrap prose">
+      <h2>Ways to call it</h2>
+      <div>
+        <ul>
+          <li><strong>REST API.</strong> Send JSON, or CSV and Parquet files, over HTTPS, and get predictions back in the same call.</li>
+          <li><strong>AI assistants.</strong> tabSutra can be called over MCP, so an assistant can pass your tables to it and return the prediction.</li>
+          <li><strong>Batch.</strong> Large scoring runs, such as a monthly score for every account, go through the same API in parts.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="project">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How a project runs</p>
+        <h2 class="sec-title">From a back-test to daily use</h2>
+      </div>
+      <ol class="how">
+        <li class="card"><div><h3>Back-test</h3><p>tabSutra is run on your historical data, standing at past dates, and compared with your current method on the same periods.</p></div></li>
+        <li class="card"><div><h3>Use through the API</h3><p>Predictions are then requested through the API as new data arrives.</p></div></li>
+        <li class="card"><div><h3>Fine-tune, if needed</h3><p>With a long history, the model can be fine-tuned on your data for higher accuracy.</p></div></li>
+      </ol>
+    </div>
+  </section>
+  <section class="tight" id="access">
+    <div class="wrap">
+      <div class="access">
+        <div>
+          <p class="eyebrow dim">Access</p>
+          <h2 class="sec-title">Request access</h2>
+          <p style="margin-top:16px;color:var(--muted);font-size:17.5px">API access is given on request. Write to us with a few lines about your use case and the size of your data. We will set up the right limits for your account.</p>
+          <a class="mailto" href="mailto:contact@tabsutra.com?subject=tabSutra%20API%20access">contact@tabsutra.com</a>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px">What to include</h3>
+          <ol>
+            <li>The question you want answered, such as demand per item and store.</li>
+            <li>The kind of data: time series, a table, sequences or a database.</li>
+            <li>Rough size: rows, columns, and how often you would predict.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Questions</p>
+        <h2 class="sec-title">Common questions</h2>
+      </div>
+      <div class="faq">
+        <details class="card"><summary>Do we need a GPU or any software?</summary><p>No. The model runs on our side. You need only a way to send HTTPS requests, such as Python or curl.</p></details>
+        <details class="card"><summary>Is there a client library to install?</summary><p>No. The API takes plain JSON, CSV or Parquet over HTTPS. The documentation has examples in Python and curl.</p></details>
+        <details class="card"><summary>How long is our data kept?</summary><p>A context or database you send is kept in memory for a limited time, so that you can predict again without sending it. You can delete it at any time. Nothing you send is used to train the model.</p></details>
+        <details class="card"><summary>What are the limits?</summary><p>The size of a request, the number of rows in a database and the number of requests per minute depend on your account. Write to us if you need higher limits.</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Start with a back-test on your own data</h2>
+      <p>Write to us for an API key. The documentation covers every endpoint, with sample data for each use case.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com">Read the docs</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../model/">Model</a></li>
+        <li><a href="../deployment/">Deployment</a></li>
+        <li><a href="../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../structured-fm/">Three ways compared</a></li>
+        <li><a href="../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pretrained tabular foundation model compared with a machine learning pipeline | tabSutra</title>
+<meta name="description" content="What a classic machine learning project costs, step by step, where classic models are still strong, and which steps a pretrained foundation model for tables removes. With references to the research.">
+<link rel="canonical" href="https://tabsutra.com/structured-fm/foundation-model-vs-ml-pipeline/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Pretrained tabular foundation model compared with a machine learning pipeline">
+<meta property="og:description" content="What a classic machine learning project costs, step by step, where classic models are still strong, and which steps a pretrained foundation model for tables removes. With references to the research.">
+<meta property="og:url" content="https://tabsutra.com/structured-fm/foundation-model-vs-ml-pipeline/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/structured-fm/foundation-model-vs-ml-pipeline/#page",
+      "url": "https://tabsutra.com/structured-fm/foundation-model-vs-ml-pipeline/",
+      "name": "Pretrained tabular foundation model compared with a machine learning pipeline",
+      "description": "What a classic machine learning project costs, step by step, where classic models are still strong, and which steps a pretrained foundation model for tables removes. With references to the research.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Structured FM",
+          "item": "https://tabsutra.com/structured-fm/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "One pretrained model compared with one pipeline per problem",
+          "item": "https://tabsutra.com/structured-fm/foundation-model-vs-ml-pipeline/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "One pretrained model compared with one pipeline per problem",
+      "description": "What a classic machine learning project costs, step by step, where classic models are still strong, and which steps a pretrained foundation model for tables removes. With references to the research.",
+      "url": "https://tabsutra.com/structured-fm/foundation-model-vs-ml-pipeline/",
+      "datePublished": "2026-11-26",
+      "author": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "citation": [
+        "Anaconda. State of Data Science 2020. Survey of about 2,400 data practitioners, 2020.",
+        "Sculley, D. et al. Hidden Technical Debt in Machine Learning Systems. NeurIPS, 2015.",
+        "Robinson, J. et al. RelBench: A Benchmark for Deep Learning on Relational Databases. NeurIPS Datasets and Benchmarks, 2024.",
+        "Grinsztajn, L., Oyallon, E. and Varoquaux, G. Why do tree-based models still outperform deep learning on typical tabular data? NeurIPS Datasets and Benchmarks, 2022.",
+        "Erickson, N. et al. TabArena: A Living Benchmark for Machine Learning on Tabular Data. NeurIPS Datasets and Benchmarks, 2025.",
+        "Hollmann, N. et al. Accurate predictions on small data with a tabular foundation model. Nature 637, 319&ndash;326, 2025.",
+        "van Breugel, B. and van der Schaar, M. Position: Why Tabular Foundation Models Should Be a Research Priority. ICML, 2024."
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/">Case studies</a></li>
+        <li><a href="../../structured-fm/" aria-current="page">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../structured-fm/">Structured FM</a> / One pretrained model compared with one pipeline per problem</nav>
+    <p class="eyebrow">Structured FM · Explainer</p>
+    <h1>One pretrained model compared with one pipeline per problem</h1>
+    <p class="lede">A classic machine learning project builds a new pipeline for every question. This article walks through what that costs, step by step, and which steps a pretrained model for tables removes. It also says where classic models still hold their own.</p>
+    <p class="meta-line">8 minute read · 7 references</p>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap">
+    <article class="article">
+      <h2>What a classic project involves</h2>
+      <p>Most prediction projects follow the same steps, whatever the question.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Get and join the data</th><td data-label="What happens">Tables are pulled from several systems and joined into one table per question.</td></tr>
+              <tr><th scope="row">Clean it</th><td data-label="What happens">Missing values, codes such as -999, duplicates and wrong types are fixed.</td></tr>
+              <tr><th scope="row">Build features</th><td data-label="What happens">Sequences and related tables are rolled up into columns: counts, averages, lags, days since an event.</td></tr>
+              <tr><th scope="row">Choose, train and tune a model</th><td data-label="What happens">A model is picked, usually boosted trees, and its settings are tuned.</td></tr>
+              <tr><th scope="row">Validate</th><td data-label="What happens">The model is tested on held-out data, ideally a later period.</td></tr>
+              <tr><th scope="row">Deploy and monitor</th><td data-label="What happens">The pipeline is put into production, and its inputs and accuracy are watched.</td></tr>
+              <tr><th scope="row">Repeat</th><td data-label="What happens">A new question, a new table or a shift in the data sends the work back to the start.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p>Most of the time goes into the first three steps. In Anaconda's 2020 survey of about 2,400 data practitioners, data loading and cleaning took about 45% of their time. Model selection, training and deployment each took about 11 to 12%.<sup><a href="#ref-1">1</a></sup></p>
+      <p>Sculley and colleagues at Google made the same point about running systems. In a real machine learning system, the model code is a small part. The data collection, feature extraction, configuration and monitoring around it are much larger, and they are where the long-term cost builds up.<sup><a href="#ref-2">2</a></sup></p>
+      <h2>Feature engineering is where the time goes</h2>
+      <p>Feature engineering is the step that turns a business's data into one table a model can learn from. For a customer, it means rolling up their orders, payments and visits into numbers on a single row.</p>
+      <p>RelBench measured how much work this takes. In its user study, an experienced data scientist built features by hand for each prediction task on relational databases. A model that read the database directly did better, and needed more than ten times less human work.<sup><a href="#ref-3">3</a></sup></p>
+      <p>Every new question repeats this step. Churn, spend and next purchase each need their own feature table, even on the same database.</p>
+      <h2>Classic models are still strong</h2>
+      <p>None of this means boosted trees are weak. Grinsztajn, Oyallon and Varoquaux showed that tree-based models still beat deep learning on typical tabular data of medium size.<sup><a href="#ref-4">4</a></sup> On TabArena, a maintained benchmark of real-world tables, well-tuned boosted trees remain hard to beat.<sup><a href="#ref-5">5</a></sup></p>
+      <p>The cost of the classic approach is not in the model. It is in the pipeline that has to be built around the model, once for every question.</p>
+      <h2>What a pretrained model changes</h2>
+      <p>A foundation model for tables is pretrained once, on a very large number of tables. On new data, it reads the rows with known answers as context and predicts the rest. No model is trained for the task.</p>
+      <p>Hollmann and colleagues showed what this can do on small tables. TabPFN, a tabular foundation model, beat all previous methods on datasets with up to 10,000 samples. In 2.8 seconds, it did better than an ensemble of the strongest baselines tuned for 4 hours.<sup><a href="#ref-6">6</a></sup></p>
+      <p>Van Breugel and van der Schaar argued that tabular foundation models should be a research priority. Tabular data dominates many real-world fields, and a model that transfers across tables saves the work done for each task.<sup><a href="#ref-7">7</a></sup></p>
+      <p>The steps a pretrained model removes, and the ones it does not, are below.</p>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col">Step</th><th scope="col">Classic pipeline</th><th scope="col">Pretrained model</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Get and join the data</th><td data-label="Classic pipeline">Joined into one table per question</td><td data-label="Pretrained model" class="us">Tables sent as they are, with their keys</td></tr>
+              <tr><th scope="row">Clean it</th><td data-label="Classic pipeline">Fixed before training</td><td data-label="Pretrained model" class="us">Common problems handled without a cleaning step</td></tr>
+              <tr><th scope="row">Build features</th><td data-label="Classic pipeline">Built and maintained by hand</td><td data-label="Pretrained model" class="us">Not needed. Sequences and related tables are read directly.</td></tr>
+              <tr><th scope="row">Choose, train and tune a model</th><td data-label="Classic pipeline">For every question</td><td data-label="Pretrained model" class="us">Not needed. The model is pretrained.</td></tr>
+              <tr><th scope="row">Validate</th><td data-label="Classic pipeline">Needed</td><td data-label="Pretrained model" class="us">Still needed, on a later period</td></tr>
+              <tr><th scope="row">Deploy and monitor</th><td data-label="Classic pipeline">One pipeline per question</td><td data-label="Pretrained model" class="us">One model for every question</td></tr>
+              <tr><th scope="row">A change in the data</th><td data-label="Classic pipeline">Retrain, often rebuild features</td><td data-label="Pretrained model" class="us">New rows go into the next call</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <h2>Where the gain is largest</h2>
+      <ul>
+        <li><strong>Small data.</strong> A new product, branch or market with a few hundred labelled rows. A model trained from scratch has too little to learn from.</li>
+        <li><strong>Many questions.</strong> A business with dozens of prediction questions and no team for each one.</li>
+        <li><strong>New entities.</strong> New products, stores and customers that have no history of their own.</li>
+        <li><strong>Sequences and databases.</strong> Data that a pipeline would have to flatten into one row per case.</li>
+        <li><strong>Fast change.</strong> Data that shifts often enough that retraining becomes a standing cost.</li>
+      </ul>
+      <h2>Where it is smallest</h2>
+      <p>One large, stable question, with plenty of clean data and a team to maintain it, is where a well-tuned classic model is closest. Even there, a pretrained model can be fine-tuned on the full history. It still saves the work of building and maintaining the features.</p>
+    </article>
+    </div>
+  </section>
+
+  <section class="tight" id="references">
+    <div class="wrap">
+      <div class="refs">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">Anaconda. <em>State of Data Science 2020.</em> Survey of about 2,400 data practitioners, 2020. <a href="https://www.anaconda.com/resources/whitepapers/state-of-data-science-2020">www.anaconda.com/resources/whitepapers/state-of-data-science-2020</a></li>
+          <li id="ref-2">Sculley, D. et al. <em>Hidden Technical Debt in Machine Learning Systems.</em> NeurIPS, 2015. <a href="https://proceedings.neurips.cc/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf">proceedings.neurips.cc/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf</a></li>
+          <li id="ref-3">Robinson, J. et al. <em>RelBench: A Benchmark for Deep Learning on Relational Databases.</em> NeurIPS Datasets and Benchmarks, 2024. <a href="https://arxiv.org/abs/2407.20060">arxiv.org/abs/2407.20060</a></li>
+          <li id="ref-4">Grinsztajn, L., Oyallon, E. and Varoquaux, G. <em>Why do tree-based models still outperform deep learning on typical tabular data?</em> NeurIPS Datasets and Benchmarks, 2022. <a href="https://arxiv.org/abs/2207.08815">arxiv.org/abs/2207.08815</a></li>
+          <li id="ref-5">Erickson, N. et al. <em>TabArena: A Living Benchmark for Machine Learning on Tabular Data.</em> NeurIPS Datasets and Benchmarks, 2025. <a href="https://arxiv.org/abs/2506.16791">arxiv.org/abs/2506.16791</a></li>
+          <li id="ref-6">Hollmann, N. et al. <em>Accurate predictions on small data with a tabular foundation model.</em> Nature 637, 319&ndash;326, 2025. <a href="https://doi.org/10.1038/s41586-024-08328-6">doi.org/10.1038/s41586-024-08328-6</a></li>
+          <li id="ref-7">van Breugel, B. and van der Schaar, M. <em>Position: Why Tabular Foundation Models Should Be a Research Priority.</em> ICML, 2024. <a href="https://proceedings.mlr.press/v235/van-breugel24a.html">proceedings.mlr.press/v235/van-breugel24a.html</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="more">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Structured FM</p>
+          <h2 class="sec-title">Read next</h2>
+        </div>
+        <a class="btn line" href="../../structured-fm/">Classic ML, LLMs and tabSutra compared</a>
+      </div>
+      <div class="learn three">
+        <a class="card article" href="../../structured-fm/why-llms-fail-on-tabular-data/">
+          <span class="kind">Explainer</span>
+          <h3>Why language models fall short on tables</h3>
+          <p>How LLMs read numbers, why they lose track of rows at scale, and why their probabilities cannot be trusted for decisions.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/one-model-for-structured-data/">
+          <span class="kind">Explainer</span>
+          <h3>Time series, tables, sequences and databases in one model</h3>
+          <p>Why the same model can forecast demand, score a borrower and read a database of orders.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/data-leakage-and-backtesting/">
+          <span class="kind">Explainer</span>
+          <h3>Keeping the future out of the past</h3>
+          <p>How leakage makes back-tests look better than real use, and how tabSutra uses only what was known at each point in time.</p>
+          <span class="arrow">Read</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">See it on your own data</h2>
+      <p>API access is open to teams on request. The case studies show how tabSutra handles problems in each industry.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="../../case-studies/">Read the case studies</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

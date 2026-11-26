@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why language models fall short on tabular data | tabSutra</title>
+<meta name="description" content="What research shows about large language models on tabular prediction: accuracy that falls with more columns, tables that do not fit, cost per call, numbers read as text, sensitivity to layout, non-determinism, poor calibration and memorised benchmarks.">
+<link rel="canonical" href="https://tabsutra.com/structured-fm/why-llms-fail-on-tabular-data/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Why language models fall short on tabular data">
+<meta property="og:description" content="What research shows about large language models on tabular prediction: accuracy that falls with more columns, tables that do not fit, cost per call, numbers read as text, sensitivity to layout, non-determinism, poor calibration and memorised benchmarks.">
+<meta property="og:url" content="https://tabsutra.com/structured-fm/why-llms-fail-on-tabular-data/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/structured-fm/why-llms-fail-on-tabular-data/#page",
+      "url": "https://tabsutra.com/structured-fm/why-llms-fail-on-tabular-data/",
+      "name": "Why language models fall short on tabular data",
+      "description": "What research shows about large language models on tabular prediction: accuracy that falls with more columns, tables that do not fit, cost per call, numbers read as text, sensitivity to layout, non-determinism, poor calibration and memorised benchmarks.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Structured FM",
+          "item": "https://tabsutra.com/structured-fm/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why language models fall short on tables",
+          "item": "https://tabsutra.com/structured-fm/why-llms-fail-on-tabular-data/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Why language models fall short on tables",
+      "description": "What research shows about large language models on tabular prediction: accuracy that falls with more columns, tables that do not fit, cost per call, numbers read as text, sensitivity to layout, non-determinism, poor calibration and memorised benchmarks.",
+      "url": "https://tabsutra.com/structured-fm/why-llms-fail-on-tabular-data/",
+      "datePublished": "2026-11-26",
+      "author": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "citation": [
+        "Garnelo, M. and Czarnecki, W. M. Why Large Language Models Fail at Tabular Prediction. arXiv:2608.02412, 2026.",
+        "Bordt, S., Nori, H., Rodrigues, V., Nushi, B. and Caruana, R. Elephants Never Forget: Memorization and Learning of Tabular Data in Large Language Models. arXiv:2404.06209, 2024.",
+        "Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. and Liang, P. Lost in the Middle: How Language Models Use Long Contexts. Transactions of the ACL, 2024.",
+        "Singh, A. K. and Strouse, D. Tokenization counts: the impact of tokenization on arithmetic in frontier LLMs. arXiv:2402.14903, 2024.",
+        "Liu, T., Wang, F. and Chen, M. Rethinking Tabular Data Understanding with Large Language Models. NAACL, 2024.",
+        "Atil, B. et al. Non-Determinism of &ldquo;Deterministic&rdquo; LLM Settings. arXiv:2408.04667, 2024.",
+        "Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J. and Hooi, B. Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs. ICLR, 2024.",
+        "Tan, M., Merrill, M. A., Gupta, V., Althoff, T. and Hartvigsen, T. Are Language Models Actually Useful for Time Series Forecasting? NeurIPS, 2024.",
+        "Gardner, J., Perdomo, J. C. and Schmidt, L. Large Scale Transfer Learning for Tabular Data via Language Modeling. NeurIPS, 2024.",
+        "Fang, X. et al. Large Language Models (LLMs) on Tabular Data: Prediction, Generation, and Understanding. A Survey. Transactions on Machine Learning Research, 2024."
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/">Case studies</a></li>
+        <li><a href="../../structured-fm/" aria-current="page">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../structured-fm/">Structured FM</a> / Why language models fall short on tables</nav>
+    <p class="eyebrow">Structured FM · Explainer</p>
+    <h1>Why language models fall short on tables</h1>
+    <p class="lede">A language model can read a table and say something sensible about it. Predicting from a table is a different job. This article sets out where language models fail at it, and what the research shows.</p>
+    <p class="meta-line">9 minute read · 10 references</p>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap">
+    <article class="article">
+      <h2>Reading a table is not predicting from it</h2>
+      <p>A language model can describe a table, answer a question about one cell, or write the SQL that queries it. These are reading tasks, and language models are good at them.</p>
+      <p>Prediction is different. To score a loan or forecast demand, a model has to learn how many columns relate to an outcome across thousands of past rows, and then apply that to new rows. A language model can be asked to do this by writing the rows into the prompt as text, one row per line.<sup><a href="#ref-10">10</a></sup></p>
+      <p>The sections below look at what happens when it is.</p>
+      <h2>Accuracy falls as columns are added</h2>
+      <p>Garnelo and Czarnecki compared a frontier language model with eight classical methods on 31 benchmark datasets, adding columns step by step.<sup><a href="#ref-1">1</a></sup> The language model was the only one of the nine methods whose accuracy fell as the number of columns grew. By about 16 columns, on most datasets it did no better than always guessing the most common class.</p>
+      <p>They ruled out the obvious explanations. The model could find one relevant column among 60 when asked to. The number of decimal places made no difference. Smaller batches of test rows did not help.</p>
+      <p>Bordt and colleagues found the same pattern from another angle. Language models learn from a few examples less efficiently than classical statistical methods, and the gap grows as the number of dimensions grows.<sup><a href="#ref-2">2</a></sup></p>
+      <p>Business tables often have dozens to hundreds of columns. A credit file or a customer record is well past the point where these studies saw accuracy fall.</p>
+      <h2>Rows do not fit, and every row costs money</h2>
+      <p>A prompt has a size limit, and every value in it is paid for in tokens. Garnelo and Czarnecki estimate that a table of 100,000 rows and 20 columns comes to about 16 million input tokens. That is more than the context window of current frontier models. At $5 per million input tokens, one such prompt would cost about $80.<sup><a href="#ref-1">1</a></sup></p>
+      <p>The table below scales that estimate, at about 8 tokens per cell and $5 per million input tokens. It counts the input of one call only, before any output, retries or repeated runs.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Table sent as text</th><th scope="col">Input tokens</th><th scope="col">Input cost of one call</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1,000 rows &times; 20 columns</th><td data-label="Input tokens">0.16 million</td><td data-label="Input cost of one call">$0.80</td></tr>
+              <tr><th scope="row">10,000 rows &times; 20 columns</th><td data-label="Input tokens">1.60 million</td><td data-label="Input cost of one call">$8.00</td></tr>
+              <tr><th scope="row">100,000 rows &times; 20 columns</th><td data-label="Input tokens">16 million</td><td data-label="Input cost of one call">$80</td></tr>
+              <tr><th scope="row">1,000,000 rows &times; 50 columns</th><td data-label="Input tokens">400 million</td><td data-label="Input cost of one call">$2,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p>Business data is larger than this, and it is used again and again. A retailer forecasts millions of SKU and store pairs every week. A lender scores every account every month. Writing the data out as text for every call is slow and expensive. The time to process a prompt also grows with its length, so the wait grows with the table.</p>
+      <p>Long prompts have a further problem. Liu and colleagues showed that language models use information at the start and the end of a long context better than information in the middle.<sup><a href="#ref-3">3</a></sup> A row in the middle of a long table is read less reliably than a row at either end.</p>
+      <h2>Numbers are read as text</h2>
+      <p>A language model splits text into tokens, and numbers are split too. How they are split depends on the model. Some models split a long number into pieces of up to three digits, read from the left.<sup><a href="#ref-4">4</a></sup></p>
+      <p>Singh and Strouse showed that this choice alone changes how accurately frontier models do arithmetic. Writing the same numbers with commas, so that they split from the right, made the models more accurate.<sup><a href="#ref-4">4</a></sup> A model whose handling of a number depends on how the number is written is a weak base for predicting amounts.</p>
+      <h2>The same data, laid out differently, gives a different answer</h2>
+      <p>In a table, the order of rows and columns carries no meaning. To a language model, the table is a sequence of text, and order is part of the input.</p>
+      <p>Liu, Wang and Chen found that language models do worse when a table with the same content is presented in a different structure.<sup><a href="#ref-5">5</a></sup> In a business system, column order depends on how a table was exported. A prediction should not depend on it.</p>
+      <h2>The same request can give a different answer</h2>
+      <p>A credit decision, a reorder quantity or a provision must not change when the same request is run again.</p>
+      <p>Atil and colleagues ran five language models ten times each on eight tasks, with settings meant to be deterministic. Accuracy varied by up to 15% between runs, and no model gave identical outputs on all the tasks.<sup><a href="#ref-6">6</a></sup></p>
+      <h2>Probabilities are written, not estimated</h2>
+      <p>A lender needs a probability of default it can rely on, not just a ranking. When a language model gives a probability, it writes a number as text. Xiong and colleagues found that language models tend to be overconfident when asked to state their own confidence.<sup><a href="#ref-7">7</a></sup></p>
+      <p>A model built for tables returns probabilities and ranges as its output. They can be checked against what actually happened.</p>
+      <h2>Memory is mistaken for skill</h2>
+      <p>Language models are trained on much of the public internet, including many public datasets. Bordt and colleagues showed that language models have memorised popular tabular datasets, and do better on them than on datasets released after their training.<sup><a href="#ref-2">2</a></sup> Garnelo and Czarnecki found the same: their model recovered held-out labels of well-known datasets almost perfectly.<sup><a href="#ref-1">1</a></sup></p>
+      <p>So a good score on a public benchmark can overstate what a language model will do on a company's own data, which it has never seen.</p>
+      <h2>Time series show the same pattern</h2>
+      <p>Several forecasting methods have been built on top of language models. Tan and colleagues removed the language model from three of them, or replaced it with a single attention layer. The forecasts did not get worse, and in most cases they got better. The language model added a large compute cost and no accuracy.<sup><a href="#ref-8">8</a></sup></p>
+      <h2>Where language models do help</h2>
+      <p>Language models are useful around the prediction. They can find the right tables, write the query, explain a result in words, and read free text such as call notes or reviews.</p>
+      <p>With very few rows, a language model can also bring useful prior knowledge. Gardner and colleagues trained a language model on a large collection of tables. With 1 to 32 examples, it was more accurate than boosted trees and TabPFN.<sup><a href="#ref-9">9</a></sup> The advantage is real, but it sits where there is almost no data. The problems of columns, rows, cost and consistency above still apply.</p>
+      <p>The prediction itself, on business-scale tables, should come from a model built for tables. tabSutra is designed for that split. An assistant handles the request and finds the data, and tabSutra makes the prediction.</p>
+      <h2>What a model built for tables does differently</h2>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col">Problem</th><th scope="col">Language model</th><th scope="col">tabSutra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Many columns</th><td data-label="Language model">Accuracy falls as columns are added</td><td data-label="tabSutra" class="us">Built to read tables with hundreds of columns</td></tr>
+              <tr><th scope="row">Many rows</th><td data-label="Language model">About 8 tokens per cell, paid for in every call</td><td data-label="tabSutra" class="us">Reads tens of thousands of rows as context, as data, not text</td></tr>
+              <tr><th scope="row">Numbers</th><td data-label="Language model">Split into text tokens</td><td data-label="tabSutra" class="us">Read as quantities, on any scale</td></tr>
+              <tr><th scope="row">Layout</th><td data-label="Language model">The answer can change with row or column order</td><td data-label="tabSutra" class="us">The answer does not change</td></tr>
+              <tr><th scope="row">Repeat runs</th><td data-label="Language model">Can give different answers</td><td data-label="tabSutra" class="us">Always the same answer</td></tr>
+              <tr><th scope="row">Probabilities</th><td data-label="Language model">Written as text, often overconfident</td><td data-label="tabSutra" class="us">Predicted distributions that can be checked</td></tr>
+              <tr><th scope="row">Benchmarks</th><td data-label="Language model">Can be inflated by memorised data</td><td data-label="tabSutra" class="us">The current release was pretrained on synthetic data only</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </article>
+    </div>
+  </section>
+
+  <section class="tight" id="references">
+    <div class="wrap">
+      <div class="refs">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">Garnelo, M. and Czarnecki, W. M. <em>Why Large Language Models Fail at Tabular Prediction.</em> arXiv:2608.02412, 2026. <a href="https://arxiv.org/abs/2608.02412">arxiv.org/abs/2608.02412</a></li>
+          <li id="ref-2">Bordt, S., Nori, H., Rodrigues, V., Nushi, B. and Caruana, R. <em>Elephants Never Forget: Memorization and Learning of Tabular Data in Large Language Models.</em> arXiv:2404.06209, 2024. <a href="https://arxiv.org/abs/2404.06209">arxiv.org/abs/2404.06209</a></li>
+          <li id="ref-3">Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. and Liang, P. <em>Lost in the Middle: How Language Models Use Long Contexts.</em> Transactions of the ACL, 2024. <a href="https://arxiv.org/abs/2307.03172">arxiv.org/abs/2307.03172</a></li>
+          <li id="ref-4">Singh, A. K. and Strouse, D. <em>Tokenization counts: the impact of tokenization on arithmetic in frontier LLMs.</em> arXiv:2402.14903, 2024. <a href="https://arxiv.org/abs/2402.14903">arxiv.org/abs/2402.14903</a></li>
+          <li id="ref-5">Liu, T., Wang, F. and Chen, M. <em>Rethinking Tabular Data Understanding with Large Language Models.</em> NAACL, 2024. <a href="https://arxiv.org/abs/2312.16702">arxiv.org/abs/2312.16702</a></li>
+          <li id="ref-6">Atil, B. et al. <em>Non-Determinism of &ldquo;Deterministic&rdquo; LLM Settings.</em> arXiv:2408.04667, 2024. <a href="https://arxiv.org/abs/2408.04667">arxiv.org/abs/2408.04667</a></li>
+          <li id="ref-7">Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J. and Hooi, B. <em>Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs.</em> ICLR, 2024. <a href="https://arxiv.org/abs/2306.13063">arxiv.org/abs/2306.13063</a></li>
+          <li id="ref-8">Tan, M., Merrill, M. A., Gupta, V., Althoff, T. and Hartvigsen, T. <em>Are Language Models Actually Useful for Time Series Forecasting?</em> NeurIPS, 2024. <a href="https://arxiv.org/abs/2406.16964">arxiv.org/abs/2406.16964</a></li>
+          <li id="ref-9">Gardner, J., Perdomo, J. C. and Schmidt, L. <em>Large Scale Transfer Learning for Tabular Data via Language Modeling.</em> NeurIPS, 2024. <a href="https://arxiv.org/abs/2406.12031">arxiv.org/abs/2406.12031</a></li>
+          <li id="ref-10">Fang, X. et al. <em>Large Language Models (LLMs) on Tabular Data: Prediction, Generation, and Understanding. A Survey.</em> Transactions on Machine Learning Research, 2024. <a href="https://arxiv.org/abs/2402.17944">arxiv.org/abs/2402.17944</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="more">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Structured FM</p>
+          <h2 class="sec-title">Read next</h2>
+        </div>
+        <a class="btn line" href="../../structured-fm/">Classic ML, LLMs and tabSutra compared</a>
+      </div>
+      <div class="learn three">
+        <a class="card article" href="../../structured-fm/foundation-model-vs-ml-pipeline/">
+          <span class="kind">Explainer</span>
+          <h3>One pretrained model compared with one pipeline per problem</h3>
+          <p>What a classic machine learning project costs, step by step, and which steps a pretrained model removes.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/one-model-for-structured-data/">
+          <span class="kind">Explainer</span>
+          <h3>Time series, tables, sequences and databases in one model</h3>
+          <p>Why the same model can forecast demand, score a borrower and read a database of orders.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/data-leakage-and-backtesting/">
+          <span class="kind">Explainer</span>
+          <h3>Keeping the future out of the past</h3>
+          <p>How leakage makes back-tests look better than real use, and how tabSutra uses only what was known at each point in time.</p>
+          <span class="arrow">Read</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">See it on your own data</h2>
+      <p>API access is open to teams on request. The case studies show how tabSutra handles problems in each industry.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="../../case-studies/">Read the case studies</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

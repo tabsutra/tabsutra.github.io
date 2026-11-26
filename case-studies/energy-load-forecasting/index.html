@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electricity load, solar and wind forecasting with weather inputs | tabSutra</title>
+<meta name="description" content="How utilities and generators forecast load, solar and wind output today with a model per site, and how tabSutra forecasts every site and horizon with weather forecasts as inputs, including new sites.">
+<link rel="canonical" href="https://tabsutra.com/case-studies/energy-load-forecasting/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Electricity load, solar and wind forecasting with weather inputs">
+<meta property="og:description" content="How utilities and generators forecast load, solar and wind output today with a model per site, and how tabSutra forecasts every site and horizon with weather forecasts as inputs, including new sites.">
+<meta property="og:url" content="https://tabsutra.com/case-studies/energy-load-forecasting/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/case-studies/energy-load-forecasting/#page",
+      "url": "https://tabsutra.com/case-studies/energy-load-forecasting/",
+      "name": "Electricity load, solar and wind forecasting with weather inputs",
+      "description": "How utilities and generators forecast load, solar and wind output today with a model per site, and how tabSutra forecasts every site and horizon with weather forecasts as inputs, including new sites.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Case studies",
+          "item": "https://tabsutra.com/case-studies/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Energy",
+          "item": "https://tabsutra.com/case-studies/energy-load-forecasting/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How far ahead can it forecast?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From the next interval to several days ahead. The horizon is set in each call, and every step comes back together."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it use several weather providers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Each provider's forecast is sent as its own column."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do we need measured weather for the past?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It helps, but it is not needed. If you keep the weather forecasts that were made at the time, send those for the past, so that the model sees the weather error."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about missing readings and clock changes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Missing readings are read as missing. Timestamps do not have to be evenly spaced, so a daylight saving change is handled like any other timestamp."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is our data handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/" aria-current="page">Case studies</a></li>
+        <li><a href="../../structured-fm/">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../case-studies/">Case studies</a> / Energy</nav>
+    <p class="eyebrow">Case study · Energy and utilities</p>
+    <h1>Load and generation forecasting</h1>
+    <p class="lede">Grid operators, utilities, traders and renewable generators forecast demand and output from minutes to days ahead. This page shows how these forecasts are built today, and how tabSutra builds them from meter, plant and weather data as it is.</p>
+    <div class="facts">
+      <div><b>Industry</b><span>Grid operators, utilities, energy traders, solar and wind generators</span></div>
+      <div><b>Question</b><span>Load or output per site and interval, from 15 minutes to 7 days ahead</span></div>
+      <div><b>Data</b><span>Meter and plant readings, weather forecasts, calendar, plant details</span></div>
+      <div><b>Output</b><span>A forecast with a range for every site and interval</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>The business problem</h2>
+      <div>
+        <p>Electricity has to be balanced every minute. Grid operators forecast load to schedule generation. Generators forecast output to bid into markets. Traders forecast both to take positions.</p>
+        <p>Errors cost money. Too little scheduled means expensive balancing power. Too much means energy wasted or sold at a loss.</p>
+        <h3>What makes it hard</h3>
+        <ul>
+          <li><strong>Weather drives most of it.</strong> Temperature drives heating and cooling load. Cloud cover drives solar output. Wind speed drives wind output.</li>
+          <li><strong>The inputs are themselves forecasts.</strong> Tomorrow's temperature is a forecast, with its own error, at the time the load forecast is made.</li>
+          <li><strong>Several cycles at once.</strong> Load follows the hour of the day, the day of the week and the season at the same time, plus holidays.</li>
+          <li><strong>Many sites, many horizons.</strong> A utility may forecast thousands of feeders and plants, at 15-minute, hourly and daily steps, for several horizons.</li>
+          <li><strong>New sites have little history.</strong> A solar plant or wind farm commissioned last month has a few weeks of output.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>The data a utility usually has</h2>
+      <div>
+        <p>Readings come from meters and plant control systems. Weather forecasts come from one or more providers.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Data</th><th scope="col">Example</th><th scope="col">When it is known</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Meter or plant readings</th><td data-label="Example">Load or output every 15 minutes or hour</td><td data-label="When it is known">Past only</td></tr>
+              <tr><th scope="row">Weather forecasts</th><td data-label="Example">Temperature, cloud cover, wind speed</td><td data-label="When it is known">Ahead, updated several times a day</td></tr>
+              <tr><th scope="row">Measured weather</th><td data-label="Example">Measured temperature and sunlight</td><td data-label="When it is known">Past only</td></tr>
+              <tr><th scope="row">Calendar</th><td data-label="Example">Holidays, school terms, daylight saving changes</td><td data-label="When it is known">Known ahead</td></tr>
+              <tr><th scope="row">Plant details</th><td data-label="Example">Capacity, panel tilt, turbine model, location</td><td data-label="When it is known">Fixed</td></tr>
+              <tr><th scope="row">Market and grid data</th><td data-label="Example">Day-ahead prices, planned outages</td><td data-label="When it is known">Ahead, for the next day</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>How it is solved today</h2>
+      <div>
+        <p>The usual approach is a model per site, or per group of sites.</p>
+        <ol class="steps">
+          <li>A separate model is built for each site or group of sites, and often for each horizon.</li>
+          <li>Features are built by hand: lagged load, temperature terms for heating and cooling, hour and weekday flags, holiday flags.</li>
+          <li>A regression or boosted tree model is fitted on history, with measured weather in place of the weather forecast.</li>
+          <li>For solar and wind, a physical model of the plant turns weather forecasts into output, and a statistical model corrects its errors.</li>
+          <li class="again">Models are retrained when the weather provider, the plant or the demand pattern changes. New sites wait for enough history.</li>
+        </ol>
+        <h3>Where it falls short</h3>
+        <ul>
+          <li>Thousands of site models have to be built, monitored and retrained.</li>
+          <li>A model trained on measured weather but used with forecast weather is too confident, because it never sees the weather error in training.</li>
+          <li>Hand-built calendar features miss combinations, such as a holiday that falls on a hot day.</li>
+          <li>A new plant has no model until it has months of history.</li>
+          <li>Ranges, when they exist, often come from a separate method.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How tabSutra solves it</p>
+        <h2 class="sec-title">Weather forecasts go in as known-ahead inputs</h2>
+        <p class="intro">You send each site's readings with its weather and calendar columns, and rows for the coming intervals with the weather forecast for each. You name the target, the site column, the time column and the horizon.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Readings and weather</h3>
+          <table><thead><tr><th>Feeder</th><th>Time</th><th>Load</th><th>Temp.</th><th>Holiday</th></tr></thead><tbody><tr><td>F-12</td><td>1 Dec 18:00</td><td>412 MW</td><td>4.1 °C</td><td>no</td></tr><tr><td>F-12</td><td>1 Dec 19:00</td><td>438 MW</td><td>3.6 °C</td><td>no</td></tr><tr><td>F-12</td><td>2 Dec 18:00</td><td>?</td><td>1.2 °C</td><td>no</td></tr><tr><td>F-12</td><td>2 Dec 19:00</td><td>?</td><td>0.8 °C</td><td>no</td></tr></tbody></table>
+          <p class="cap">Future rows carry the weather forecast for each interval.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Reads all the sites of a region together</li>
+            <li>Uses weather forecasts as known-ahead inputs and readings as past-only inputs</li>
+            <li>Forecasts every interval of the horizon in one pass</li>
+            <li>Forecasts a new site from sites like it</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Forecast for 2 December</h3>
+          <table><thead><tr><th>Time</th><th>Median</th><th>80% range</th></tr></thead><tbody><tr><td>17:00</td><td>431 MW</td><td>409 to 455</td></tr><tr><td>18:00</td><td>455 MW</td><td>430 to 482</td></tr><tr><td>19:00</td><td>468 MW</td><td>441 to 497</td></tr><tr><td>20:00</td><td>452 MW</td><td>426 to 480</td></tr></tbody></table>
+          <p class="cap">Feeder F-12. Every site and interval gets a range.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="inputs">
+    <div class="wrap prose">
+      <h2>Known-ahead and past-only inputs</h2>
+      <div>
+        <p>Some inputs are known for the future: weather forecasts, holidays, planned outages. Others are known only for the past: measured sunlight, turbine sensor readings, the actual load on other feeders.</p>
+        <p>tabSutra takes both kinds and keeps them apart. Future rows carry only what is known ahead. Past-only inputs are read from the history.</p>
+        <p>For the past, you can send the weather forecasts that were available at the time, instead of the measured weather. The model then sees how far to trust a weather forecast, and its ranges include the weather error.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>One model for every site and horizon</h2>
+      <div>
+        <p>The sites of a region are read together in one call. A feeder with a noisy history draws on feeders like it. Every interval of the horizon is forecast in one pass, so there is no model per horizon.</p>
+        <p>The same model serves load, solar and wind. What changes is the data sent to it.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>New plants and new feeders</h2>
+      <div>
+        <p>A new solar plant is forecast from plants with a similar capacity, location and panel setup, with its own weather forecast as input. As its own readings build up, the forecast relies on them more.</p>
+        <p>The same holds for a new feeder, a new large customer, or a wind farm with new turbines.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="public-data">
+    <div class="wrap prose">
+      <h2>Public data with the same shape</h2>
+      <div>
+        <p>These public datasets have the same shape as the problem. They are listed so that the approach can be checked on open data.</p>
+        <div class="card compare-card">
+          <table class="compare two plain pub">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Source</th><th scope="col">What it tests</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">GEFCom 2012, 2014 and 2017</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Load forecasting with temperature as a known-ahead input</td></tr>
+              <tr><th scope="row">Solar with Weather</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Solar output with weather forecasts, and measured weather for the past</td></tr>
+              <tr><th scope="row">EPF (electricity prices)</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Day-ahead prices, with forecasts of load and generation as inputs</td></tr>
+              <tr><th scope="row">KDD Cup 2022 wind power</th><td data-label="Source">fev-bench</td><td data-label="What it tests">134 wind turbines, with past-only sensor readings</td></tr>
+              <tr><th scope="row">ERCOT load</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Load of the Texas grid at hourly to monthly steps</td></tr>
+              <tr><th scope="row">Electricity, Solar, ETT</th><td data-label="Source">GIFT-Eval</td><td data-label="What it tests">Load per customer, solar output, and transformer load and temperature, from history alone</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The fair test of the weather inputs is to run the same tasks with and without them. A new site is tested by holding out sites and giving the model only their first weeks.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Side by side</p>
+        <h2 class="sec-title">A model per site compared with tabSutra</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col"></th><th scope="col">A model per site</th><th scope="col">tabSutra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Models</th><td data-label="A model per site">One per site or group, often per horizon</td><td data-label="tabSutra" class="us">One pretrained model for all</td></tr>
+              <tr><th scope="row">Weather in training</th><td data-label="A model per site">Measured weather</td><td data-label="tabSutra" class="us">The forecasts as they were known at the time</td></tr>
+              <tr><th scope="row">Calendar effects</th><td data-label="A model per site">Flags built by hand</td><td data-label="tabSutra" class="us">Read from the calendar columns</td></tr>
+              <tr><th scope="row">New sites</th><td data-label="A model per site">No model until months of history</td><td data-label="tabSutra" class="us">Forecast from sites like it</td></tr>
+              <tr><th scope="row">Ranges</th><td data-label="A model per site">A separate method, if any</td><td data-label="tabSutra" class="us">For every site and interval</td></tr>
+              <tr><th scope="row">Change of provider or plant</th><td data-label="A model per site">Retrain</td><td data-label="tabSutra" class="us">New rows in the next call</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Benefits</p>
+        <h2 class="sec-title">What the business gets</h2>
+      </div>
+      <div class="fits">
+        <div class="card"><h3>Every site from one model</h3><p>There are no per-site or per-horizon models to build and retrain.</p></div>
+        <div class="card"><h3>New plants forecast early</h3><p>A new site gets a forecast from its first day, from sites like it.</p></div>
+        <div class="card"><h3>Ranges that include weather error</h3><p>Schedules and bids can be set against an honest range.</p></div>
+        <div class="card"><h3>All horizons in one pass</h3><p>From the next interval to days ahead, in a single call.</p></div>
+        <div class="card"><h3>Weather providers as columns</h3><p>Several providers can be sent side by side. Switching provider needs no retraining.</p></div>
+        <div class="card"><h3>Reasons for each forecast</h3><p>Each forecast shows which inputs moved it, such as temperature or a holiday.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="faq">
+    <div class="wrap prose">
+      <h2>Questions</h2>
+      <div>
+        <div class="faq">
+        <details class="card"><summary>How far ahead can it forecast?</summary><p>From the next interval to several days ahead. The horizon is set in each call, and every step comes back together.</p></details>
+        <details class="card"><summary>Can it use several weather providers?</summary><p>Yes. Each provider's forecast is sent as its own column.</p></details>
+        <details class="card"><summary>Do we need measured weather for the past?</summary><p>It helps, but it is not needed. If you keep the weather forecasts that were made at the time, send those for the past, so that the model sees the weather error.</p></details>
+        <details class="card"><summary>What about missing readings and clock changes?</summary><p>Missing readings are read as missing. Timestamps do not have to be evenly spaced, so a daylight saving change is handled like any other timestamp.</p></details>
+        <details class="card"><summary>How is our data handled?</summary><p>Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="related">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Related</p>
+          <h2 class="sec-title">Other case studies</h2>
+        </div>
+        <a class="btn line" href="../../case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case" href="../../case-studies/retail-demand-forecasting/">
+          <div class="body">
+            <div class="top">
+              <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></span>
+              <span class="tag">Retail and grocery</span>
+            </div>
+            <h3>Demand forecasting for every SKU in every store</h3>
+            <p>A grocery chain plans orders for tens of thousands of SKUs across hundreds of stores, every week. Most of these series are short, sparse or new.</p>
+            <dl>
+              <div><dt>Today</dt><dd>One model per category, or one boosted-tree model with hundreds of hand-built lag, promotion and calendar features. New SKUs are planned by hand.</dd></div>
+              <div><dt>With tabSutra</dt><dd class="us">Sales, prices, promotions and product details go in as they are. One model forecasts every SKU and store, with a range, including new launches.</dd></div>
+            </dl>
+            <span class="arrow">Read the case study</span>
+          </div>
+        </a>
+<a class="card case" href="../../case-studies/ev-battery-health-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M19.5 10.5h2v3h-2"/><path d="M11.5 8.8 9 12.2h3.2l-1.7 3"/></svg></span>
+            <span class="tag">Electric vehicle fleets</span>
+          </div>
+          <h3>Battery health and downtime for EV fleets</h3>
+          <p>Battery management systems log voltage, temperature, charge cycles and faults for every vehicle, many times a day.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Readings are cut down to monthly averages, and much of the signal is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Full reading histories are read across the fleet to predict battery health, downtime and residual value.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/predictive-maintenance/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3V10l5 3V6h3v14z"/><path d="M17 20V3h3v17"/><path d="M2 20h20"/></svg></span>
+            <span class="tag">Manufacturing</span>
+          </div>
+          <h3>Failure prediction for equipment</h3>
+          <p>Machines report sensor readings, alarms and maintenance logs at uneven intervals.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Fixed thresholds on single sensors, or a separate model for each machine type.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Sensors, alarms and maintenance history are read together to predict the time to failure, with a range.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Forecast every site from one model</h2>
+      <p>API access is open to teams on request. The documentation explains forecasting with known-ahead inputs.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com/guides/forecasting">Read the forecasting guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

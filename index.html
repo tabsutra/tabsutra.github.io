@@ -3,349 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tabSutra | Foundation models for business data</title>
-<meta name="description" content="tabSutra builds foundation models for business data: time series, tables, event histories and relational data. Forecasts with ranges, probabilities and amounts, without feature engineering.">
-<meta name="robots" content="index, follow">
-<meta name="theme-color" content="#061F21">
+<title>tabSutra | Foundation model for tabular and time series data</title>
+<meta name="description" content="One foundation model for time series, tabular and relational data. Forecasts, probabilities, values and recommendations from your data as it is, with no feature engineering.">
 <link rel="canonical" href="https://tabsutra.com/">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061F21'/%3E%3Cpath d='M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22' fill='none' stroke='%238FD5CC' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16' fill='none' stroke='%23F4A41E' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27' fill='none' stroke='%238FD5CC' stroke-opacity='.5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="tabSutra | Foundation model for tabular and time series data">
+<meta property="og:description" content="One foundation model for time series, tabular and relational data. Forecasts, probabilities, values and recommendations from your data as it is.">
 <meta property="og:url" content="https://tabsutra.com/">
-<meta property="og:title" content="tabSutra | Foundation models for business data">
-<meta property="og:description" content="One model for time series, tables, event histories and relational data. Forecasts with ranges, probabilities and amounts, without feature engineering.">
-<meta property="og:image" content="https://tabsutra.com/og-image.png">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="tabSutra: foundation models for business data">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="tabSutra | Foundation models for business data">
-<meta name="twitter:description" content="One model for time series, tables, event histories and relational data. Forecasts with ranges, probabilities and amounts, without feature engineering.">
-<meta name="twitter:image" content="https://tabsutra.com/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "tabSutra",
-  "url": "https://tabsutra.com/",
-  "logo": "https://tabsutra.com/og-image.png",
-  "description": "tabSutra builds foundation models for business data: time series, tables, event histories and relational data.",
-  "sameAs": ["https://huggingface.co/tabsutra", "https://github.com/tabsutra"]
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://tabsutra.com/#org",
+      "name": "tabSutra",
+      "url": "https://tabsutra.com/",
+      "logo": "https://tabsutra.com/assets/logo-512.png",
+      "description": "tabSutra builds one foundation model for business data: time series, tables, sequences and databases.",
+      "sameAs": ["https://github.com/tabsutra", "https://huggingface.co/tabsutra"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://tabsutra.com/#website",
+      "name": "tabSutra",
+      "url": "https://tabsutra.com/",
+      "publisher": { "@id": "https://tabsutra.com/#org" }
+    }
+  ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #F4F8F7;
-    --card: #FFFFFF;
-    --line: #DCE7E5;
-    --ink: #0D2426;
-    --muted: #4F6A6B;
-    --faint: #86A09F;
-    --indigo-950: #061F21;
-    --indigo-900: #0A2E31;
-    --indigo-800: #0F3F42;
-    --indigo-700: #11615F;
-    --indigo-500: #1C8A85;
-    --indigo-100: #DDF1EE;
-    --sky: #8FD5CC;
-    --marigold: #F4A41E;
-    --marigold-deep: #B8730A;
-    --marigold-soft: #F8C978;
-    --radius-lg: 20px;
-    --radius: 14px;
-    --shadow: 0 1px 2px rgba(13,36,38,.05), 0 12px 32px -12px rgba(13,36,38,.18);
-    --wrap: 1200px;
-    --gutter: clamp(20px, 4vw, 40px);
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; }
-  a:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
-  h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
-  p { margin: 0; }
-  .muted { color: var(--muted); }
-
-  /* ---------- header ---------- */
-  .topbar { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .25s, border-color .25s; border-bottom: 1px solid transparent; }
-  .topbar.scrolled { background: rgba(6,31,33,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: rgba(255,255,255,.08); }
-  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-  .mark { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
-  .mark svg { width: 28px; height: 28px; }
-  .topbar ul { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; font-size: 14.5px; font-weight: 500; }
-  .topbar ul a { text-decoration: none; color: rgba(255,255,255,.72); transition: color .15s; }
-  .topbar ul a:hover { color: #fff; }
-
-  /* ---------- hero ---------- */
-  .hero {
-    position: relative; overflow: hidden; color: #fff;
-    background:
-      radial-gradient(60% 70% at 88% 8%, rgba(28,138,133,.55) 0%, rgba(28,138,133,0) 60%),
-      radial-gradient(40% 50% at 0% 100%, rgba(244,164,30,.14) 0%, rgba(244,164,30,0) 70%),
-      linear-gradient(180deg, var(--indigo-950) 0%, var(--indigo-900) 100%);
-    padding: 150px 0 170px;
-  }
-  .hero::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px);
-    background-size: 26px 26px;
-    -webkit-mask-image: radial-gradient(80% 70% at 70% 40%, #000 0%, transparent 75%);
-            mask-image: radial-gradient(80% 70% at 70% 40%, #000 0%, transparent 75%);
-  }
-  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
-  h1 { font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; }
-  .lede { margin-top: 26px; font-size: clamp(1.02rem, 1.4vw, 1.15rem); line-height: 1.7; color: rgba(255,255,255,.76); max-width: 52ch; }
-
-  /* product panel */
-  .panel {
-    position: relative; border-radius: var(--radius-lg);
-    background: linear-gradient(180deg, rgba(15,63,66,.92), rgba(10,46,49,.96));
-    border: 1px solid rgba(255,255,255,.12);
-    box-shadow: 0 30px 80px -20px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
-    overflow: hidden;
-  }
-  .panel-bar { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13.5px; }
-  .dots { display: flex; gap: 6px; }
-  .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
-  .panel-title { font-weight: 600; color: rgba(255,255,255,.88); }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .pill.dark { margin-left: auto; background: rgba(143,213,204,.14); color: var(--sky); }
-  .pill.new { background: rgba(244,164,30,.18); color: var(--marigold-soft); padding: 2px 8px; font-size: 11px; }
-  .panel-body { padding: 18px 20px 20px; }
-  .chart-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-  .chart-head .k { font-size: 13px; color: rgba(255,255,255,.6); }
-  .chart-head .v { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
-  .chart-head .v span { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.55); margin-left: 6px; letter-spacing: 0; }
-  .legend { display: flex; gap: 14px; font-size: 12px; color: rgba(255,255,255,.6); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .sw { width: 14px; height: 3px; border-radius: 2px; background: var(--sky); }
-  .sw.band { height: 10px; background: rgba(244,164,30,.45); }
-  #heroChart { display: block; width: 100%; height: auto; margin: 10px 0 8px; }
-  #heroChart .t { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s cubic-bezier(.4,.1,.2,1) forwards; }
-  #heroChart .fan { opacity: 0; animation: appear 1s ease-out 1.6s forwards; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes appear { to { opacity: 1; } }
-  table.mini { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  table.mini th { text-align: left; font-weight: 500; color: rgba(255,255,255,.5); padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
-  table.mini td { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); color: rgba(255,255,255,.86); }
-  table.mini tr:last-child td { border-bottom: 0; }
-  table.mini th:not(:first-child), table.mini td:not(:first-child) { text-align: right; }
-  table.mini .sub { display: block; font-size: 11.5px; color: rgba(255,255,255,.48); margin-top: 2px; }
-  .num { font-variant-numeric: tabular-nums; }
-
-  /* ---------- data cards over the hero edge ---------- */
-  .data-head { position: relative; margin-top: 88px; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-  .data-head h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 700; }
-  .data { position: relative; z-index: 2; margin-top: -120px; }
-  .data-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
-  .dcard { padding: 24px; }
-  .dcard svg { display: block; width: 100%; height: 74px; margin-bottom: 20px; }
-  .dcard h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; }
-  .dcard p { font-size: 15px; color: var(--muted); }
-
-  /* ---------- sections ---------- */
-  section { padding: clamp(72px, 9vw, 112px) 0; }
-  .sec-title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; max-width: 22ch; }
-  .sec-head { margin-bottom: 44px; }
-
-  /* problem vs tabSutra */
-  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
-  .problem { padding: clamp(28px, 3.5vw, 44px); }
-  .problem h2, .ours h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: 14px; }
-  .steps { list-style: none; margin: 26px 0; padding: 0; counter-reset: s; position: relative; }
-  .steps::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: var(--line); }
-  .steps li { counter-increment: s; position: relative; padding: 9px 0 9px 54px; min-height: 36px; }
-  .steps li + li { margin-top: 8px; }
-  .steps li::before {
-    content: counter(s); position: absolute; left: 0; top: 4px; width: 36px; height: 36px; border-radius: 50%;
-    background: var(--card); border: 2px solid var(--line); color: var(--muted);
-    display: grid; place-items: center; font-size: 14px; font-weight: 700;
-  }
-  .steps li.again::before { content: "\21BA"; color: var(--indigo-500); border-color: var(--indigo-500); background: var(--indigo-100); }
-  .problem .foot { padding-top: 20px; border-top: 1px dashed var(--line); }
-  .ours {
-    position: relative; overflow: hidden; color: #fff; border-radius: var(--radius-lg); padding: clamp(28px, 3.5vw, 44px);
-    background: radial-gradient(80% 60% at 100% 0%, rgba(28,138,133,.6), rgba(28,138,133,0) 60%), var(--indigo-900);
-    box-shadow: var(--shadow);
-  }
-  .checks { list-style: none; margin: 22px 0 0; padding: 0; }
-  .checks li { position: relative; padding: 11px 0 11px 36px; color: rgba(255,255,255,.88); border-top: 1px solid rgba(255,255,255,.1); }
-  .checks li:first-child { border-top: 0; }
-  .checks li::before {
-    content: ""; position: absolute; left: 0; top: 14px; width: 22px; height: 22px; border-radius: 50%;
-    background: rgba(244,164,30,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23F2B134' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
-  }
-  .ours .note { margin-top: 18px; padding: 16px 18px; border-radius: var(--radius); background: rgba(255,255,255,.06); border: 1px solid rgba(244,164,30,.3); color: var(--marigold-soft); font-size: 15.5px; }
-
-  /* what you can predict: tiles */
-  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .tile { padding: 26px; display: flex; flex-direction: column; gap: 18px; }
-  .tile.wide { grid-column: span 2; }
-  .tile h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 6px; }
-  .tile p { color: var(--muted); font-size: 15.5px; }
-  .demo { border-radius: var(--radius); background: var(--bg); border: 1px solid var(--line); padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .demo svg { width: 100%; height: auto; display: block; }
-  .demo .lbl { font-size: 12.5px; color: var(--faint); font-weight: 500; }
-  .bars { display: grid; gap: 10px; }
-  .bar { display: grid; grid-template-columns: 1fr 46px; gap: 10px; align-items: center; font-size: 13px; }
-  .bar .name { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; margin-bottom: -6px; }
-  .bar .track { display: block; height: 8px; border-radius: 4px; background: var(--indigo-100); overflow: hidden; }
-  .bar .fill { display: block; height: 100%; border-radius: 4px; background: var(--indigo-500); }
-  .bar .fill.hi { background: var(--marigold); }
-  .bar b { text-align: right; font-weight: 700; }
-  .big { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--indigo-700); }
-  .range { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .tree { display: grid; gap: 12px; }
-  .tree .top { justify-self: center; padding: 8px 16px; border-radius: 10px; background: var(--indigo-900); color: #fff; font-size: 13px; font-weight: 600; display: flex; gap: 12px; }
-  .tree .top b { color: var(--marigold); }
-  .tree .kids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; position: relative; padding-top: 14px; }
-  .tree .kids::before { content: ""; position: absolute; top: 0; left: 16.6%; right: 16.6%; height: 14px; border: 1.5px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; }
-  .tree .kid { padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); text-align: center; }
-  .tree .kid b { display: block; color: var(--ink); font-size: 14px; }
-
-  /* cold start band */
-  .band { position: relative; overflow: hidden; color: #fff; background: radial-gradient(50% 60% at 85% 50%, rgba(28,138,133,.35), rgba(28,138,133,0) 70%), var(--indigo-950); }
-  .cold { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-  .cold .sec-title { color: #fff; }
-  .cold .intro { list-style: none; margin: 24px 0 0; padding: 0; }
-  .cold .intro li { color: rgba(255,255,255,.8); padding: 4px 0; }
-  .gives { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .give { padding: 18px 20px; border-radius: var(--radius); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); }
-  .give h3 { font-size: 1rem; font-weight: 700; color: var(--marigold); margin-bottom: 6px; }
-  .give p { color: rgba(255,255,255,.72); font-size: 14.5px; }
-  figure { margin: 0; position: relative; }
-  .scatter { width: 100%; height: auto; display: block; }
-  .float {
-    position: absolute; right: 2%; bottom: 7%; width: 230px; padding: 14px 16px; border-radius: var(--radius);
-    background: rgba(15,63,66,.92); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 20px 50px -16px rgba(0,0,0,.6); font-size: 13px;
-  }
-  .float .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .float .nm { font-weight: 700; font-size: 14px; }
-  .float .meta { color: rgba(255,255,255,.6); margin-top: 6px; }
-  .float .val { margin-top: 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-  .float .val span { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.55); margin-left: 4px; letter-spacing: 0; }
-  figcaption { margin-top: 14px; font-size: 13.5px; color: rgba(255,255,255,.55); }
-
-  /* use cases */
-  .uses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-  .use { padding: 28px; grid-column: span 2; }
-  .use.half { grid-column: span 3; }
-  .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--indigo-100); color: var(--indigo-700); margin-bottom: 20px; }
-  .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .use h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
-  .use p { color: var(--muted); font-size: 15.5px; }
-
-  /* production */
-  .prod { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; overflow: hidden; }
-  .prod > div { grid-column: span 2; padding: 30px 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .prod > div:nth-child(3) { border-right: 0; }
-  .prod > div:nth-child(n+4) { grid-column: span 3; border-bottom: 0; }
-  .prod > div:nth-child(5) { border-right: 0; }
-  .prod .icon { width: 40px; height: 40px; border-radius: 10px; margin-bottom: 16px; }
-  .prod .icon svg { width: 21px; height: 21px; }
-  .prod h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
-  .prod p { color: var(--muted); font-size: 15px; }
-
-  /* how it is used */
-  .how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: h; position: relative; }
-  .how li { counter-increment: h; padding: 28px; position: relative; }
-  .how .step { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-  .how .step::before {
-    content: counter(h); width: 34px; height: 34px; border-radius: 50%; flex: none;
-    display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff; background: var(--indigo-700);
-  }
-  .how .step .icon { margin: 0; width: 34px; height: 34px; border-radius: 10px; background: transparent; }
-  .how li:not(:last-child)::after {
-    content: ""; position: absolute; top: 45px; right: -18px; width: 18px; height: 2px; background: var(--line);
-  }
-  .how p { color: var(--ink); font-size: 16px; }
-
-  /* team and name */
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .pair .card { padding: clamp(28px, 3.5vw, 40px); }
-  .pair h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; }
-  .pair p { color: var(--muted); max-width: 52ch; }
-  .sutra { background: linear-gradient(135deg, #FFF6E6, #FFFFFF 60%); border-color: #F1DFBA; }
-
-  /* models */
-  .model { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); overflow: hidden; }
-  .model-info { padding: clamp(28px, 3.5vw, 40px); color: #fff; background: radial-gradient(80% 60% at 0% 0%, rgba(28,138,133,.5), rgba(28,138,133,0) 60%), var(--indigo-900); }
-  .model-info .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(244,164,30,.18); color: var(--marigold-soft); margin-bottom: 14px; }
-  .model-info h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
-  .model-info p { color: rgba(255,255,255,.78); font-size: 15.5px; }
-  .model-info p + p { margin-top: 10px; }
-  .facts { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .facts li { padding: 5px 12px; border-radius: 999px; font-size: 13px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.85); }
-  .links { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 14.5px; font-weight: 600; }
-  .links a { color: var(--sky); text-decoration: none; }
-  .links a:hover { text-decoration: underline; }
-  .scores { padding: clamp(24px, 3vw, 36px); }
-  .scores h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
-  .scores .muted { font-size: 14px; }
-  table.bench { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14.5px; }
-  table.bench th { text-align: left; font-weight: 600; color: var(--muted); font-size: 13px; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); }
-  table.bench td { padding: 12px 8px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  table.bench tr:last-child td { border-bottom: 0; }
-  table.bench th:not(:first-child), table.bench td:not(:first-child) { text-align: right; }
-  table.bench td a { color: var(--indigo-700); font-weight: 600; text-decoration: none; }
-  table.bench td a:hover { text-decoration: underline; }
-  table.bench .sub { display: block; font-size: 12.5px; color: var(--faint); margin-top: 2px; }
-  .scores .foot { margin-top: 14px; font-size: 13px; color: var(--faint); }
-
-  footer { background: var(--indigo-950); color: rgba(255,255,255,.62); font-size: 14.5px; }
-  footer .wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 34px; padding-bottom: 34px; gap: 16px; flex-wrap: wrap; }
-  footer .mark { font-size: 18px; }
-  footer .mark svg { width: 24px; height: 24px; }
-  footer .meta { display: flex; gap: 28px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    #heroChart .t { animation: none; stroke-dashoffset: 0; }
-    #heroChart .fan { animation: none; opacity: 1; }
-    html { scroll-behavior: auto; }
-  }
-  @media (max-width: 1020px) {
-    .data-grid { grid-template-columns: 1fr 1fr; }
-    .data { margin-top: -96px; }
-  }
-  @media (max-width: 860px) {
-    .topbar ul { display: none; }
-    .hero { padding: 120px 0 150px; }
-    .hero-grid, .versus, .cold, .pair, .model { grid-template-columns: 1fr; }
-    .bento, .gives { grid-template-columns: 1fr; }
-    .tile.wide { grid-column: auto; }
-    .uses { grid-template-columns: 1fr; }
-    .use, .use.half { grid-column: auto; }
-    .prod { grid-template-columns: 1fr; }
-    .prod > div, .prod > div:nth-child(n+4) { grid-column: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-    .prod > div:last-child { border-bottom: 0; }
-    .how { grid-template-columns: 1fr; }
-    .how li::after { display: none; }
-    .float { position: static; width: auto; margin-top: 16px; }
-    .data-head { margin-top: 64px; }
-  }
-  @media (max-width: 560px) {
-    .data-grid { grid-template-columns: 1fr; }
-    table.mini { font-size: 12.5px; }
-    table.mini td.num, table.mini th { white-space: nowrap; }
-    table.mini td:first-child { padding-right: 10px; }
-    .legend { display: none; }
-  }
-</style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar" id="topbar">
   <div class="wrap">
-    <a class="mark" href="#top">
+    <a class="mark" href="./" aria-label="tabSutra home">
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
         <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
@@ -353,13 +59,19 @@
       </svg>
       tabSutra
     </a>
-    <nav aria-label="Main">
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
       <ul>
-        <li><a href="#what">What it does</a></li>
-        <li><a href="#predict">Predictions</a></li>
-        <li><a href="#uses">Use cases</a></li>
-        <li><a href="#models">Models</a></li>
+        <li><a href="model/">Model</a></li>
+        <li><a href="case-studies/">Case studies</a></li>
+        <li><a href="structured-fm/">Structured FM</a></li>
+        <li><a href="deployment/">Deployment</a></li>
+        <li><a href="company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
       </ul>
+      <a class="btn primary small" href="deployment/#access">Request access</a>
     </nav>
   </div>
 </header>
@@ -367,8 +79,13 @@
 <div class="hero" id="top">
   <div class="wrap hero-grid">
     <div>
+      <p class="eyebrow">Foundation model for structured data</p>
       <h1>Predictions from your data, as it is</h1>
-      <p class="lede">tabSutra builds foundation models for business data: time series, tables, event histories and relational data. One model forecasts what will happen, how likely it is, and how much it will be. It needs no feature engineering and no model built from scratch for each use case.</p>
+      <p class="lede">tabSutra is a foundation model for business data. What large language models did for text, it does for tables, time series and databases. Point it at your data, pick any column, and get a prediction. There are no features to build, and no model to train for each dataset or question.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="case-studies/">Explore case studies</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com">Read the API docs</a>
+      </div>
     </div>
 
     <div class="panel" aria-hidden="true">
@@ -380,7 +97,7 @@
       <div class="panel-body">
         <div class="chart-head">
           <div>
-            <div class="k">Basmati rice 5 kg</div>
+            <div class="k">Whole milk 1 L</div>
             <div class="v num">1,240 units<span>next week, median</span></div>
           </div>
           <div class="legend"><span><i class="sw"></i>History</span><span><i class="sw band"></i>80% range</span></div>
@@ -389,13 +106,22 @@
         <table class="mini">
           <thead><tr><th>Product</th><th>Next 4 weeks</th><th>80% range</th></tr></thead>
           <tbody>
-            <tr><td>Basmati rice 5 kg</td><td class="num">4,960</td><td class="num">4,410 to 5,520</td></tr>
-            <tr><td>Sunflower oil 1 L</td><td class="num">3,180</td><td class="num">2,870 to 3,530</td></tr>
+            <tr><td>Whole milk 1 L</td><td class="num">4,960</td><td class="num">4,410 to 5,520</td></tr>
+            <tr><td>Olive oil 500 ml</td><td class="num">3,180</td><td class="num">2,870 to 3,530</td></tr>
             <tr><td>Green tea, 100 bags</td><td class="num">1,050</td><td class="num">880 to 1,240</td></tr>
-            <tr><td>Masala oats 400 g <span class="pill new">New</span><span class="sub">No sales history yet</span></td><td class="num">720</td><td class="num">510 to 960</td></tr>
+            <tr><td>Oat granola 400 g <span class="pill new">New</span><span class="sub">No sales history yet</span></td><td class="num">720</td><td class="num">510 to 960</td></tr>
           </tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="facts">
+      <div><b>One model</b><span>for every prediction task</span></div>
+      <div><b>Four kinds of data</b><span>time series, tables, sequences, databases</span></div>
+      <div><b>Four kinds of prediction</b><span>forecasts, probabilities, values with ranges, recommendations</span></div>
+      <div><b>Hosted API</b><span>access on request, over HTTPS</span></div>
     </div>
   </div>
 
@@ -404,7 +130,7 @@
   </div>
 </div>
 
-<main>
+<main id="main">
   <div class="wrap data">
     <div class="data-grid">
       <div class="card dcard">
@@ -427,7 +153,7 @@
           <rect x="163" y="37" width="53" height="17" fill="#F4A41E" fill-opacity=".6"/>
         </svg>
         <h3>Tables</h3>
-        <p>One row per customer, loan or transaction.</p>
+        <p>One row per case, such as a customer, a loan or a claim, with numbers, categories and text in any mix.</p>
       </div>
       <div class="card dcard">
         <svg viewBox="0 0 220 74" aria-hidden="true">
@@ -441,8 +167,8 @@
           </g>
           <g fill="#F4A41E"><circle cx="202" cy="12" r="5"/><circle cx="202" cy="37" r="5"/><circle cx="202" cy="62" r="5"/></g>
         </svg>
-        <h3>Event histories</h3>
-        <p>Entities with any number of timestamped records. An example is a borrower with several accounts, each with 36 months of payment history.</p>
+        <h3>Sequences</h3>
+        <p>Rows in a known order, usually dated, often many per customer, account, vehicle or machine. An example is a borrower with several accounts, each with 36 months of payments.</p>
       </div>
       <div class="card dcard">
         <svg viewBox="0 0 220 74" aria-hidden="true">
@@ -458,38 +184,48 @@
           </g>
           <g fill="none" stroke="#F4A41E" stroke-width="2"><path d="M60 47 C 71 47, 71 24, 82 24"/><path d="M138 37 C 149 37, 149 48, 160 48"/></g>
         </svg>
-        <h3>Relational data</h3>
-        <p>Several related tables, such as customers, orders and products, read as they stood at the time of each prediction.</p>
+        <h3>Databases</h3>
+        <p>Relational data in several tables joined by keys, such as customers, orders and products. Each table is read as it stood at the time of each prediction.</p>
       </div>
     </div>
   </div>
 
   <section id="what">
-    <div class="wrap versus">
-      <div class="card problem">
-        <h2>The problem</h2>
-        <p class="muted">Most prediction projects spend their time before any model is fitted.</p>
-        <ol class="steps">
-          <li>Data has to be joined and cleaned.</li>
-          <li>Features have to be designed by hand: lags, rolling averages, summaries of past events.</li>
-          <li>A model is then fitted and tuned for one question.</li>
-          <li class="again">A new question or a change in the data means doing much of it again.</li>
-        </ol>
-        <p class="muted foot">Many firms have no team for this, so decisions run on rules of thumb and spreadsheets.</p>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How it changes the work</p>
+        <h2 class="sec-title">From a project per question to one model for all of them</h2>
       </div>
-      <div class="ours">
-        <h2>What tabSutra does</h2>
-        <ul class="checks">
-          <li>You pass your tables with their timestamps.</li>
-          <li>The model reads the past examples in that data and predicts for the new cases.</li>
-          <li>Results come in hours, not months.</li>
-        </ul>
-        <p class="note">Data that comes as sequences, such as the months of a loan account, is read as a sequence. A standard model can only see such data as separate rows or as hand-made summaries.</p>
+      <div class="versus">
+        <div class="card problem">
+          <h3>How it is done today</h3>
+          <p class="muted">Most prediction projects spend their time before any model is fitted.</p>
+          <ol class="steps">
+            <li>Data is joined and cleaned.<small>Often weeks of work.</small></li>
+            <li>Features are designed by hand: lags, rolling averages, summaries of past events.</li>
+            <li>A model is chosen, fitted and tuned for one question.</li>
+            <li>It is validated, deployed and monitored.</li>
+            <li class="again">A new question, or a change in the data, means doing much of it again.</li>
+          </ol>
+          <p class="muted foot">Many firms have no team for this. Their decisions run on rules of thumb and spreadsheets.</p>
+        </div>
+        <div class="ours">
+          <h3>With tabSutra</h3>
+          <p class="muted">The model is pretrained once. Your data is the context for each prediction.</p>
+          <ul class="checks">
+            <li>You pass your tables with their timestamps, and name the column to predict.</li>
+            <li>The model reads the past examples in that data and predicts the new cases. Nothing is trained for your task.</li>
+            <li>The same model answers every question: demand, default, churn or failure.</li>
+            <li>Results come in minutes, not months.</li>
+            <li>With enough history, the model can also be fine-tuned on your data.</li>
+          </ul>
+          <p class="note">Data that comes as sequences, such as the months of a loan account, is read as a sequence. A standard model can only see such data as separate rows or as hand-made summaries.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="predict" style="padding-top:0">
+  <section id="predict" class="tight">
     <div class="wrap">
       <div class="sec-head"><h2 class="sec-title">What you can predict</h2></div>
       <div class="bento">
@@ -507,18 +243,18 @@
               <text x="560" y="146" font-size="12" fill="#B8730A">low case</text>
             </svg>
           </div>
-          <div><h3>Forecasts</h3><p>Forecasts with ranges, so you plan for the likely case and the bad case.</p></div>
+          <div><h3>Forecasts</h3><p>Forecasts with ranges for every step ahead, so you plan for the likely case and the bad case.</p></div>
         </div>
         <div class="card tile">
           <div class="demo">
-            <div class="lbl" style="margin-bottom:12px">:Loss within 12 months</div>
+            <div class="lbl" style="margin-bottom:12px">Default within 12 months</div>
             <div class="bars">
               <div class="bar"><span class="name">Customer 10482</span><span class="track"><span class="fill hi" style="width:62%"></span></span><b class="num">0.31</b></div>
               <div class="bar"><span class="name">Customer 22719</span><span class="track"><span class="fill" style="width:24%"></span></span><b class="num">0.12</b></div>
               <div class="bar"><span class="name">Customer 30155</span><span class="track"><span class="fill" style="width:8%"></span></span><b class="num">0.04</b></div>
             </div>
           </div>
-          <div><h3>Probabilities</h3><p>Probabilities, such as churn or fraud.</p></div>
+          <div><h3>Probabilities</h3><p>Probabilities, such as default, churn or fraud.</p></div>
         </div>
         <div class="card tile">
           <div class="demo">
@@ -526,16 +262,27 @@
             <div class="big num">18 days</div>
             <div class="range">80% range: 11 to 27 days</div>
           </div>
-          <div><h3>Amounts and durations</h3><p>Amounts and durations, such as loss or time to failure.</p></div>
+          <div><h3>Values with ranges</h3><p>Amounts and durations, such as a recovery amount or the time to failure, each with its range.</p></div>
         </div>
-        <div class="card tile wide">
+        <div class="card tile">
+          <div class="demo">
+            <div class="lbl" style="margin-bottom:12px">Customer 22719, next purchase</div>
+            <div class="bars">
+              <div class="bar"><span class="name">Olive oil 500 ml</span><span class="track"><span class="fill hi" style="width:84%"></span></span><b class="num">0.42</b></div>
+              <div class="bar"><span class="name">Oat granola 400 g</span><span class="track"><span class="fill" style="width:62%"></span></span><b class="num">0.31</b></div>
+              <div class="bar"><span class="name">Green tea, 100 bags</span><span class="track"><span class="fill" style="width:36%"></span></span><b class="num">0.18</b></div>
+            </div>
+          </div>
+          <div><h3>Recommendations</h3><p>A ranked list of items for each customer, with the probability of each.</p></div>
+        </div>
+        <div class="card tile">
           <div class="demo">
             <div class="tree">
               <div class="top">Customer 10482 <b class="num">0.31</b></div>
               <div class="kids">
                 <div class="kid">Credit card<b class="num">0.27</b></div>
                 <div class="kid">Personal loan<b class="num">0.19</b></div>
-                <div class="kid">Two-wheeler loan<b class="num">0.08</b></div>
+                <div class="kid">Auto loan<b class="num">0.08</b></div>
               </div>
             </div>
           </div>
@@ -548,71 +295,123 @@
   <section id="cold" class="band">
     <div class="wrap cold">
       <div>
-        <h2 class="sec-title">New products, new stores, new markets</h2>
+        <h2 class="sec-title">Predictions where data is thin</h2>
         <ul class="intro">
-          <li>A new product has no sales history. Neither does a new store or a new category.</li>
-          <li>Most forecasting methods need that history, so these cases are planned by hand.</li>
-          <li>tabSutra represents every product, store and customer as an embedding.</li>
+          <li>A new product has no sales. A new loan portfolio has a few hundred outcomes. A new machine has never failed.</li>
+          <li>A model trained from scratch needs plenty of history for each case. So these cases are usually handled by hand, or by rules of thumb.</li>
+          <li>tabSutra brings what it learned in pretraining. It also draws on the products, customers and machines in your own data that resemble the new one.</li>
         </ul>
         <div class="gives">
-          <div class="give"><h3>Forecasts from day one</h3><p>A new product is forecast from the history of products like it.</p></div>
-          <div class="give"><h3>Slow movers are not left out</h3><p>An item with little history borrows from similar items with a lot of history.</p></div>
-          <div class="give"><h3>Any number of items</h3><p>The approach works the same for a hundred SKUs or ten million.</p></div>
-          <div class="give"><h3>Expansion</h3><p>A business entering a new region or category starts from what it already knows about similar regions and categories.</p></div>
+          <div class="give"><h3>New products, stores and customers</h3><p>Predicted from day one, from the ones they resemble.</p></div>
+          <div class="give"><h3>New portfolios and markets</h3><p>Scored from the first few hundred outcomes, not after two years.</p></div>
+          <div class="give"><h3>Rare events</h3><p>A failure or default that one machine or branch sees once a year is learned across all of them.</p></div>
+          <div class="give"><h3>The long tail</h3><p>Slow movers, occasional customers and small segments get predictions of their own.</p></div>
         </div>
       </div>
       <figure>
         <svg class="scatter" id="scatter" viewBox="0 0 520 400" aria-hidden="true"></svg>
         <div class="float" aria-hidden="true">
-          <div class="row"><span class="nm">Masala oats 400 g</span><span class="pill new">New</span></div>
-          <div class="meta">Forecast from 5 similar products</div>
-          <div class="val num">720<span>units, next 4 weeks</span></div>
+          <div class="row"><span class="nm">Customer C-30155</span><span class="pill new">New</span></div>
+          <div class="meta">1 order so far · 5 similar customers</div>
+          <div class="val num">0.38<span>probability of churn</span></div>
         </div>
-        <figcaption>Each dot is a product. A new product sits near the products it resembles.</figcaption>
+        <figcaption>Each dot is a product, a customer or a machine. A new one sits near those it resembles.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section id="uses">
+  <section id="cases">
     <div class="wrap">
-      <div class="sec-head"><h2 class="sec-title">Use cases</h2></div>
-      <div class="uses">
-        <div class="card use">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></div>
-          <h3>Retail and consumer goods</h3>
-          <p>Demand at SKU and store level, including new launches and new stores. Replenishment and promotion effects.</p>
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Case studies</p>
+          <h2 class="sec-title">Where it is used</h2>
         </div>
-        <div class="card use">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
-          <h3>Lending and financial services</h3>
-          <p>Credit scoring from account histories, collections prioritisation.</p>
-        </div>
-        <div class="card use">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h6L10 22l8.5-12H12.5z"/></svg></div>
-          <h3>Energy and utilities</h3>
-          <p>Load and generation forecasts, at any time granularity.</p>
-        </div>
-        <div class="card use half">
-          <div class="icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M19.5 10.5h2v3h-2"/><path d="M11.5 8.8 9 12.2h3.2l-1.7 3"/></svg></div>
-          <h3>Electric vehicle fleets</h3>
-          <p>Battery management systems report voltage, temperature, charge cycles and faults for every vehicle. tabSutra reads these histories across the whole fleet to predict downtime, battery health and residual value.</p>
-        </div>
-        <div class="card use half">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3V10l5 3V6h3v14z"/><path d="M17 20V3h3v17"/><path d="M2 20h20"/></svg></div>
-          <h3>Manufacturing</h3>
-          <p>Sensor monitoring, failure prediction, maintenance planning.</p>
-        </div>
+        <a class="btn line" href="case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case feature" href="case-studies/retail-demand-forecasting/">
+          <div class="body">
+            <div class="top">
+              <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></span>
+              <span class="tag">Retail and grocery</span>
+            </div>
+            <h3>Demand forecasting for every SKU in every store</h3>
+            <p>A grocery chain plans orders for tens of thousands of SKUs across hundreds of stores, every week. Most of these series are short, sparse or new.</p>
+            <dl>
+              <div><dt>Today</dt><dd>One model per category, or one boosted-tree model with hundreds of hand-built lag, promotion and calendar features. New SKUs are planned by hand.</dd></div>
+              <div><dt>With tabSutra</dt><dd class="us">Sales, prices, promotions and product details go in as they are. One model forecasts every SKU and store, with a range, including new launches.</dd></div>
+            </dl>
+            <span class="arrow">Read the case study</span>
+          </div>
+          <div class="grid-table" aria-hidden="true">
+            <table>
+              <thead><tr><th>SKU</th><th>Store 214</th><th>Store 087</th><th>Store 331</th></tr></thead>
+              <tbody>
+                <tr><td>Whole milk 1 L</td><td class="num">4,960</td><td class="num">3,120</td><td class="num">5,840</td></tr>
+                <tr><td>Olive oil 500 ml</td><td class="num">3,180</td><td class="num">2,240</td><td class="num">3,610</td></tr>
+                <tr><td>Green tea, 100 bags</td><td class="num">1,050</td><td class="num">690</td><td class="num">1,330</td></tr>
+                <tr><td>Oat granola 400 g <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td class="num hl">720</td><td class="num hl">410</td><td class="num hl">860</td></tr>
+              </tbody>
+            </table>
+            <div class="cap">Median forecast in units for the next 4 weeks. Each cell has its own 80% range.</div>
+          </div>
+        </a>
+      </div>
+      <p class="also">Also: <a href="case-studies/ecommerce-customer-prediction/">E-commerce customers</a>, <a href="case-studies/ev-battery-health-prediction/">EV fleets</a>, <a href="case-studies/credit-scoring/">Credit scoring</a>, <a href="case-studies/collections-recovery-forecasting/">Collections</a>, <a href="case-studies/energy-load-forecasting/">Energy</a>, <a href="case-studies/predictive-maintenance/">Manufacturing</a></p>
+    </div>
+  </section>
+
+  <section id="assistant" class="band">
+    <div class="wrap agent">
+      <div>
+        <p class="eyebrow">Works with AI assistants</p>
+        <h2 class="sec-title">Ask for a prediction the way you ask a question</h2>
+        <ul class="points">
+          <li>More and more work starts with a request to an AI assistant.</li>
+          <li>The assistant finds the right tables, passes them to tabSutra, and returns the prediction with its range.</li>
+          <li>tabSutra can be called over MCP, so any assistant that supports MCP can use it.</li>
+          <li>The answer comes from tabSutra, not from the language model. It is the same answer every time.</li>
+        </ul>
+      </div>
+      <div class="chat" aria-hidden="true">
+        <div class="msg user">How many packs of oat granola will Store 214 sell in the next four weeks?</div>
+        <div class="tool"><span>tabsutra.forecast</span>(table="store_sales", target="units", entity="sku, store", horizon="4 weeks")</div>
+        <div class="msg bot"><b>720 units</b>, with an 80% range of 510 to 960. The product has no sales history yet, so the forecast draws on five similar products.</div>
+        <div class="msg user">Which of our small-business borrowers are most likely to miss next month's payment?</div>
+        <div class="tool"><span>tabsutra.predict</span>(database="lending", target="missed_payment", as_of="2026-11-30")</div>
+        <div class="msg bot">The 20 borrowers with the highest probability are listed below. The top three are at <b>0.41</b>, <b>0.37</b> and <b>0.33</b>.</div>
       </div>
     </div>
   </section>
 
-  <section id="production" style="padding-top:0">
+  <section id="production">
     <div class="wrap">
-      <div class="sec-head"><h2 class="sec-title">Built for production data</h2></div>
+      <div class="sec-head">
+        <p class="eyebrow dim">Production readiness</p>
+        <h2 class="sec-title">Built for production data</h2>
+        <p class="intro">A model that scores well on a clean benchmark can still fail on live data. Columns get renamed, codes change, and records arrive late. tabSutra is built so that none of this changes its answer.</p>
+      </div>
       <div class="card prod">
         <div>
           <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
           <h3>No look-ahead</h3><p>A prediction uses only what was known at its time, so back-tests reflect real use.</p>
+        </div>
+        <div>
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></div>
+          <h3>Same answer every time</h3><p>The same data always gives the same prediction.</p>
+        </div>
+        <div>
+          <div class="icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="5" height="14" rx="1.2"/><rect x="15.5" y="5" width="5" height="14" rx="1.2"/><path d="M10.5 10h3M12 8.5 13.5 10 12 11.5M13.5 14h-3M12 12.5 10.5 14 12 15.5"/></svg></div>
+          <h3>Column order and names do not matter</h3><p>Columns can be reordered or renamed. The prediction stays the same.</p>
+        </div>
+        <div>
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7.5 9.5 4H20v7l-6.5 6.5a1.5 1.5 0 0 1-2.1 0L4 10.1z"/><circle cx="15" cy="8" r="1.3"/></svg></div>
+          <h3>Category labels do not matter</h3><p>Calling a region "North" or "R1" gives the same prediction.</p>
+        </div>
+        <div>
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><path d="M4 9V4h5M20 15v5h-5"/></svg></div>
+          <h3>Any unit or scale</h3><p>Amounts in dollars or in thousands of dollars give the same prediction. Results come back in your units.</p>
         </div>
         <div>
           <div class="icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M9.5 3.5v17"/><path d="M13 13l4.5 4.5M17.5 13 13 17.5"/></svg></div>
@@ -620,155 +419,226 @@
         </div>
         <div>
           <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="5" cy="12" r="1.6"/><circle cx="9.5" cy="12" r="1.6"/><circle cx="11.5" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><path d="M15 7.5v-2M15 18.5v-2"/></svg></div>
-          <h3>Uneven timestamps are fine</h3><p>Records can arrive at any time. Data that arrives late is used only from the time it arrived.</p>
-        </div>
-        <div>
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></div>
-          <h3>Consistent outputs</h3><p>The same data gives the same prediction. Reordering columns changes nothing.</p>
+          <h3>Uneven timestamps are fine</h3><p>Records can arrive at any time, and late arrivals are treated as late.</p>
         </div>
         <div>
           <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17c4-1 6-6 9-6s5 5 9 6"/><path d="M3 12c4-.5 6-3 9-3s5 2.5 9 3" opacity=".5"/></svg></div>
           <h3>Ranges, not only point estimates</h3><p>Every forecast comes with its uncertainty.</p>
         </div>
+        <div>
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <h3>Reasons with every prediction</h3><p>Each prediction shows which inputs moved it, and by how much.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="how" style="padding-top:0">
+  <section id="models" class="tight">
     <div class="wrap">
-      <div class="sec-head"><h2 class="sec-title">How it is used</h2></div>
+      <div class="sec-head">
+        <p class="eyebrow dim">Models</p>
+        <h2 class="sec-title">Current release</h2>
+      </div>
+      <div class="release">
+        <div class="card">
+          <span class="pill" style="background:var(--indigo-100);color:var(--indigo-700)">Released</span>
+          <h3>tabSutra-39M-v1.0</h3>
+          <p class="tagline">Our first model, for time-series forecasting. It forecasts every horizon in one pass and gives a range with each forecast.</p>
+          <p class="tagline" style="margin-top:12px">It is used zero-shot. The model sees only the history of each series and is not trained on it. It was pretrained on synthetic data only, so no benchmark data, and no real-world data, was part of its training.</p>
+          <ul class="chips">
+            <li>39.1M parameters</li><li>Zero-shot</li><li>Synthetic data only</li><li>Quantile forecasts</li><li>All horizons in one pass</li>
+          </ul>
+          <div class="links">
+            <a class="arrow" href="https://huggingface.co/tabsutra/tabSutra_39M_v1.0">Model card on Hugging Face</a>
+            <a class="arrow" href="https://github.com/tabsutra">GitHub</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.2rem;margin-top:0">Benchmark results</h3>
+          <p class="tagline">Lower is better for both metrics. GIFT-Eval-CTX reports MASE only.</p>
+          <table class="bench">
+            <thead><tr><th scope="col">Benchmark</th><th scope="col">MASE</th><th scope="col">CRPS</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval">GIFT-Eval</a></td><td class="num">0.778</td><td class="num">0.532</td></tr>
+              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval-CTX">GIFT-Eval-CTX</a><small>History only</small></td><td class="num">0.791</td><td class="num">–</td></tr>
+              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval-CTX">GIFT-Eval-CTX</a><small>With three fixed rules that use the context: value limits, level shifts and spikes</small></td><td class="num">0.627</td><td class="num">–</td></tr>
+              <tr><td>BOOM<small>Self-evaluated with the Toto repository's leaderboard code</small></td><td class="num">0.671</td><td class="num">0.396</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="deployment">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Deployment</p>
+          <h2 class="sec-title">A hosted API, with access on request</h2>
+          <p class="intro">You send your data over HTTPS and get predictions back in the same call. There is nothing to install and no server to run.</p>
+        </div>
+        <a class="btn line" href="deployment/">How access works</a>
+      </div>
+      <div class="deploy">
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18z"/></svg></div>
+          <h3>Send data, get predictions</h3>
+          <p>Send JSON, or CSV and Parquet files. Predictions come back with a report of what the model read.</p>
+          <ul><li>REST API over HTTPS</li><li>Examples in Python and curl for every use case</li><li>Time series, tables, sequences and databases through one API</li></ul>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div>
+          <h3>Works with AI assistants</h3>
+          <p>tabSutra can be called over MCP. An assistant passes your tables to it and returns the prediction.</p>
+          <ul><li>Any assistant that supports MCP</li><li>The prediction comes from tabSutra, not the language model</li><li>The same answer every time</li></ul>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></div>
+          <h3>Your data</h3>
+          <p>Your rows are used only to answer your request.</p>
+          <ul><li>Not used to train the model</li><li>Kept in memory for a limited time</li><li>Can be deleted at any time</li></ul>
+        </div>
+      </div>
       <ol class="how">
-        <li class="card">
-          <div class="step"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l3.5-4 3 2.5L19 8"/></svg></span></div>
-          <p>tabSutra is first run on your historical data and compared with your current method.</p>
-        </li>
-        <li class="card">
-          <div class="step"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6" rx="1.5"/><rect x="3.5" y="14" width="17" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></span></div>
-          <p>It is then used through an API, or deployed on your own infrastructure so that data stays in-house.</p>
-        </li>
-        <li class="card">
-          <div class="step"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></div>
-          <p>Either way, it can be fine-tuned on your full history.</p>
-        </li>
+        <li class="card"><div><h3>Back-test</h3><p>tabSutra is run on your historical data and compared with your current method.</p></div></li>
+        <li class="card"><div><h3>Use through the API</h3><p>Predictions are then requested through the API as new data arrives.</p></div></li>
+        <li class="card"><div><h3>Fine-tune, if needed</h3><p>With a long history, the model can be fine-tuned on your data for higher accuracy.</p></div></li>
       </ol>
     </div>
   </section>
 
-  <section id="models" style="padding-top:0">
+  <section id="structured-fm" class="tight">
     <div class="wrap">
-      <div class="sec-head"><h2 class="sec-title">Models</h2></div>
-      <div class="card model">
-        <div class="model-info">
-          <span class="tag">Released</span>
-          <h3>tabSutra-39M-v1.0</h3>
-          <p>Our first model, for time-series forecasting. It forecasts every horizon in one pass and gives a range with each forecast.</p>
-          <p>It is used zero-shot. The model sees only the history of each series and is not trained on it. The benchmark test data was kept out of pretraining.</p>
-          <ul class="facts">
-            <li>39.1M parameters</li>
-            <li>Zero-shot</li>
-            <li>Quantile forecasts</li>
-            <li>All horizons in one pass</li>
-          </ul>
-          <div class="links">
-            <a href="https://huggingface.co/tabsutra/tabSutra_39M_v1.0" target="_blank" rel="noopener">Model card on Hugging Face &rarr;</a>
-            <a href="https://github.com/tabsutra" target="_blank" rel="noopener">GitHub &rarr;</a>
-          </div>
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Structured FM</p>
+          <h2 class="sec-title">Foundation models for structured data</h2>
+          <p class="intro">Language models are built for text. Classic machine learning needs a new project for every question. A foundation model for structured data is pretrained once on tables, and then predicts on your tables directly.</p>
         </div>
-        <div class="scores">
-          <h3>Benchmark results</h3>
-          <p class="muted">Lower is better for both metrics.</p>
-          <table class="bench">
-            <thead><tr><th>Benchmark</th><th>MASE</th><th>CRPS</th></tr></thead>
-            <tbody>
-              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval" target="_blank" rel="noopener">GIFT-Eval</a></td><td class="num">0.778</td><td class="num">0.532</td></tr>
-              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval-CTX" target="_blank" rel="noopener">GIFT-Eval-CTX</a><span class="sub">History only</span></td><td class="num">0.791</td><td class="num">&ndash;</td></tr>
-              <tr><td><a href="https://huggingface.co/spaces/Salesforce/GIFT-Eval-CTX" target="_blank" rel="noopener">GIFT-Eval-CTX</a><span class="sub">With three fixed rules that use the context: value limits, level shifts and spikes</span></td><td class="num">0.627</td><td class="num">&ndash;</td></tr>
-              <tr><td>BOOM<span class="sub">Self-evaluated with the Toto repository's leaderboard code</span></td><td class="num">0.671</td><td class="num">0.396</td></tr>
-            </tbody>
-          </table>
-          <p class="foot">GIFT-Eval-CTX reports MASE only.</p>
-        </div>
+        <a class="btn line" href="structured-fm/">Classic ML, LLMs and tabSutra compared</a>
+      </div>
+      <div class="learn">
+        <a class="card article" href="structured-fm/why-llms-fail-on-tabular-data/">
+          <span class="kind">Explainer</span>
+          <h3>Why language models fall short on tables</h3>
+          <p>How LLMs read numbers, why they lose track of rows at scale, and why their probabilities cannot be trusted for decisions.</p>
+          <span class="arrow">Read</span>
+        </a>
+        <a class="card article" href="structured-fm/foundation-model-vs-ml-pipeline/">
+          <span class="kind">Explainer</span>
+          <h3>One pretrained model compared with one pipeline per problem</h3>
+          <p>What a classic machine learning project costs, step by step, and which steps a pretrained model removes.</p>
+          <span class="arrow">Read</span>
+        </a>
+        <a class="card article" href="structured-fm/one-model-for-structured-data/">
+          <span class="kind">Explainer</span>
+          <h3>Time series, tables, sequences and databases in one model</h3>
+          <p>Why the same model can forecast demand, score a borrower and read a database of orders.</p>
+          <span class="arrow">Read</span>
+        </a>
+        <a class="card article" href="structured-fm/data-leakage-and-backtesting/">
+          <span class="kind">Explainer</span>
+          <h3>Keeping the future out of the past</h3>
+          <p>How leakage makes back-tests look better than real use, and how tabSutra uses only what was known at each point in time.</p>
+          <span class="arrow">Read</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <section id="about" style="padding-top:0">
+  <section id="company" class="tight">
     <div class="wrap pair">
       <div class="card">
-        <h2>Team</h2>
+        <h2>Why we exist</h2>
+        <p>Business decisions run on tables. Sales, payments, sensor readings and orders sit in databases and spreadsheets.</p>
+        <p>Most firms still predict from them with rules of thumb. Building a model for each question takes a team and months.</p>
+        <p>We are building one model that answers these questions from the data as it is.</p>
         <p>We are a team of applied ML scientists in India. We have worked on real-life data across industries, with methods ranging from classical machine learning to transformers.</p>
+        <a class="arrow" href="company/">About us</a>
       </div>
       <div class="card sutra">
-        <h2>The name</h2>
+        <h3>The name</h3>
         <p>Sutra is Sanskrit for a thread, and for a short rule that holds a body of knowledge. tabSutra is one set of rules for structured data.</p>
+        <svg class="threads" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#1C8A85" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="1" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#1C8A85" stroke-opacity=".2" stroke-width=".8" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Try tabSutra on your own data</h2>
+      <p>API access is open to teams on request. The documentation covers every endpoint, with sample data for each use case.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com">Read the docs</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <a class="mark" href="#top">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
-        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      tabSutra
-    </a>
-    <div class="meta"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="./" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="model/">Model</a></li>
+        <li><a href="deployment/">Deployment</a></li>
+        <li><a href="deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="structured-fm/">Three ways compared</a></li>
+        <li><a href="structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
   </div>
 </footer>
 
-<script>
-(function () {
-  var NS = "http://www.w3.org/2000/svg";
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
-
-  /* header background once the page scrolls */
-  var bar = document.getElementById("topbar");
-  function onScroll() { bar.classList.toggle("scrolled", window.scrollY > 24); }
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  /* hero panel: weekly history and an 80% forecast range */
-  var svg = document.getElementById("heroChart");
-  var NOW = 380, END = 552, STEP = 8, r = rng(11);
-  for (var g = 1; g < 4; g++) el("line", { x1: 0, y1: g * 45, x2: 560, y2: g * 45, stroke: "rgba(255,255,255,.06)" }, svg);
-  function level(x) { return 104 + 26 * Math.sin(2 * Math.PI * x / 104) - 0.05 * (x - NOW) + 8 * Math.sin(2 * Math.PI * x / 37); }
-  var d = "", last = 0;
-  for (var x = 8; x <= NOW; x += STEP) { last = level(x) + (r() - 0.5) * 14; d += (x === 8 ? "M" : "L") + x + " " + last.toFixed(1) + " "; }
-  el("path", { d: d, class: "t", stroke: "#8FD5CC", "stroke-width": 2.2, pathLength: 1 }, svg);
-  el("line", { x1: NOW, y1: 8, x2: NOW, y2: 182, stroke: "rgba(255,255,255,.3)", "stroke-dasharray": "3 5" }, svg);
-  el("text", { x: NOW + 8, y: 18, fill: "rgba(255,255,255,.5)", "font-size": 11 }, svg).textContent = "today";
-  var fan = el("g", { class: "fan" }, svg);
-  function mid(x) { var h = (x - NOW) / STEP; return level(x) + (last - level(NOW)) * Math.exp(-h / 3); }
-  function band(width, opacity) {
-    var up = "", down = [];
-    for (var x = NOW; x <= END; x += STEP) {
-      var h = (x - NOW) / STEP, w = width * Math.sqrt(h + 1);
-      up += (x === NOW ? "M" : "L") + x + " " + (mid(x) - w).toFixed(1) + " ";
-      down.unshift("L" + x + " " + (mid(x) + w).toFixed(1));
-    }
-    el("path", { d: up + down.join(" ") + " Z", fill: "#F4A41E", "fill-opacity": opacity }, fan);
-  }
-  band(9, 0.18); band(4.5, 0.32);
-  var md = ""; for (var x2 = NOW; x2 <= END; x2 += STEP) md += (x2 === NOW ? "M" : "L") + x2 + " " + mid(x2).toFixed(1) + " ";
-  el("path", { d: md, fill: "none", stroke: "#F8C978", "stroke-width": 2, "stroke-dasharray": "5 5" }, fan);
-
-  /* new products: every product as a point; a new one linked to its nearest neighbours */
-  var sc = document.getElementById("scatter"), s = rng(5);
-  function gauss() { return Math.sqrt(-2 * Math.log(s() + 1e-9)) * Math.cos(2 * Math.PI * s()); }
-  var clusters = [[110, 100, 32], [380, 90, 30], [120, 290, 34], [290, 205, 26]];
-  var pts = [];
-  clusters.forEach(function (c) { for (var i = 0; i < 15; i++) pts.push([c[0] + gauss() * c[2], c[1] + gauss() * c[2]]); });
-  var novel = [332, 186];
-  var near = pts.map(function (p, i) { return [Math.hypot(p[0] - novel[0], p[1] - novel[1]), i]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 5);
-  near.forEach(function (n) { var p = pts[n[1]]; el("line", { x1: novel[0], y1: novel[1], x2: p[0], y2: p[1], stroke: "#F4A41E", "stroke-opacity": 0.55, "stroke-width": 1.3 }, sc); });
-  pts.forEach(function (p) { el("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 5, fill: "#8FD5CC", "fill-opacity": 0.7 }, sc); });
-  el("circle", { cx: novel[0], cy: novel[1], r: 16, fill: "#F4A41E", "fill-opacity": 0.12, stroke: "#F4A41E", "stroke-opacity": 0.5, "stroke-width": 1.5 }, sc);
-  el("circle", { cx: novel[0], cy: novel[1], r: 7, fill: "#F4A41E" }, sc);
-})();
-</script>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

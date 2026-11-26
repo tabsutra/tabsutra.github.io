@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One foundation model for time series, tabular and relational data | tabSutra</title>
+<meta name="description" content="Why forecasting, tabular prediction and prediction on relational databases are closer than they look, what research shows about models that cross between them, and what one model for all of them gains.">
+<link rel="canonical" href="https://tabsutra.com/structured-fm/one-model-for-structured-data/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="One foundation model for time series, tabular and relational data">
+<meta property="og:description" content="Why forecasting, tabular prediction and prediction on relational databases are closer than they look, what research shows about models that cross between them, and what one model for all of them gains.">
+<meta property="og:url" content="https://tabsutra.com/structured-fm/one-model-for-structured-data/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/structured-fm/one-model-for-structured-data/#page",
+      "url": "https://tabsutra.com/structured-fm/one-model-for-structured-data/",
+      "name": "One foundation model for time series, tabular and relational data",
+      "description": "Why forecasting, tabular prediction and prediction on relational databases are closer than they look, what research shows about models that cross between them, and what one model for all of them gains.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Structured FM",
+          "item": "https://tabsutra.com/structured-fm/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Time series, tables, sequences and databases in one model",
+          "item": "https://tabsutra.com/structured-fm/one-model-for-structured-data/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Time series, tables, sequences and databases in one model",
+      "description": "Why forecasting, tabular prediction and prediction on relational databases are closer than they look, what research shows about models that cross between them, and what one model for all of them gains.",
+      "url": "https://tabsutra.com/structured-fm/one-model-for-structured-data/",
+      "datePublished": "2026-11-26",
+      "author": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "citation": [
+        "Ansari, A. F. et al. Chronos: Learning the Language of Time Series. Transactions on Machine Learning Research, 2024.",
+        "Das, A., Kong, W., Sen, R. and Zhou, Y. A decoder-only foundation model for time-series forecasting. ICML, 2024.",
+        "Hollmann, N. et al. Accurate predictions on small data with a tabular foundation model. Nature 637, 319&ndash;326, 2025.",
+        "Fey, M. et al. Position: Relational Deep Learning: Graph Representation Learning on Relational Databases. ICML, 2024.",
+        "Robinson, J. et al. RelBench: A Benchmark for Deep Learning on Relational Databases. NeurIPS Datasets and Benchmarks, 2024.",
+        "Fey, M. et al. KumoRFM: A Foundation Model for In-Context Learning on Relational Data. Kumo, 2025.",
+        "Hoo, S. B., M&uuml;ller, S., Salinas, D. and Hutter, F. From Tables to Time: Extending TabPFN-v2 to Time Series Forecasting. arXiv:2501.02945, 2025.",
+        "Shchur, O. et al. fev-bench: A Realistic Benchmark for Time Series Forecasting. arXiv:2509.26468, 2025.",
+        "Rubachev, I., Kartashev, N., Gorishniy, Y. and Babenko, A. TabReD: Analyzing Pitfalls and Filling the Gaps in Tabular Deep Learning Benchmarks. ICLR, 2025.",
+        "Aksu, T. et al. GIFT-Eval: A Benchmark for General Time Series Forecasting Model Evaluation. arXiv:2410.10393, 2024.",
+        "Erickson, N. et al. TabArena: A Living Benchmark for Machine Learning on Tabular Data. NeurIPS Datasets and Benchmarks, 2025."
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/">Case studies</a></li>
+        <li><a href="../../structured-fm/" aria-current="page">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../structured-fm/">Structured FM</a> / Time series, tables, sequences and databases in one model</nav>
+    <p class="eyebrow">Structured FM · Explainer</p>
+    <h1>Time series, tables, sequences and databases in one model</h1>
+    <p class="lede">Forecasting, scoring and prediction on databases are usually treated as separate fields, each with its own models. This article explains why they are closer than they look, and what research shows about models that cross between them.</p>
+    <p class="meta-line">7 minute read · 11 references</p>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap">
+    <article class="article">
+      <h2>Four shapes of business data</h2>
+      <p>Almost all business data comes in one of four shapes. They differ in what a row is and in what links one row to another.</p>
+        <div class="card compare-card">
+          <table class="compare plain">
+            <thead><tr><th scope="col">Shape</th><th scope="col">What a row is</th><th scope="col">What links the rows</th><th scope="col">Typical question</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Time series</th><td data-label="What a row is">One step of a series, such as a day of sales</td><td data-label="What links the rows">The order in time</td><td data-label="Typical question">How many units will sell next week?</td></tr>
+              <tr><th scope="row">Tables</th><td data-label="What a row is">One case, such as an application</td><td data-label="What links the rows">Nothing</td><td data-label="Typical question">Will this applicant default?</td></tr>
+              <tr><th scope="row">Sequences</th><td data-label="What a row is">One dated or ordered record of a customer, account or machine</td><td data-label="What links the rows">The entity, and the order in time</td><td data-label="Typical question">Will this account go bad in the next 12 months?</td></tr>
+              <tr><th scope="row">Databases</th><td data-label="What a row is">A row in one of several tables</td><td data-label="What links the rows">Keys between the tables, and time</td><td data-label="Typical question">Will this customer stop buying?</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <h2>Separate fields, separate models</h2>
+      <p>Each shape has grown its own foundation models. Chronos and TimesFM are pretrained on time series and forecast series they have not seen.<sup><a href="#ref-1">1</a>, <a href="#ref-2">2</a></sup> TabPFN is pretrained on tables and predicts on tables it has not seen.<sup><a href="#ref-3">3</a></sup> For databases, relational deep learning reads tables linked by keys, RelBench measures it, and KumoRFM applies in-context learning to it.<sup><a href="#ref-4">4</a>, <a href="#ref-5">5</a>, <a href="#ref-6">6</a></sup></p>
+      <p>Each of these does well on its own shape. A business, though, does not hold its data in one shape.</p>
+      <h2>The boundaries are thin</h2>
+      <ul>
+        <li><strong>A forecast is a prediction on a table.</strong> Hoo and colleagues gave TabPFN, a model built for tables, a time series laid out as a table with date columns. It forecast competitively with models built only for time series.<sup><a href="#ref-7">7</a></sup></li>
+        <li><strong>Time series with inputs are tables with a time column.</strong> In fev-bench, 46 of the 100 forecasting tasks come with extra columns, such as prices, promotions or weather.<sup><a href="#ref-8">8</a></sup></li>
+        <li><strong>A table with dates is a sequence.</strong> When rows have dates, a model that treats them as independent learns from the future. TabReD showed that splitting such data at random, instead of by time, changes both the scores and the ranking of methods.<sup><a href="#ref-9">9</a></sup></li>
+        <li><strong>A database is tables plus keys.</strong> Fey and colleagues framed a relational database as a set of rows linked by keys, where each row can be read in the context of the rows it links to.<sup><a href="#ref-4">4</a></sup></li>
+      </ul>
+      <p>Seen this way, the four shapes are one kind of data with different amounts of structure: rows, columns, time and keys. A model that handles the most structured shape can handle the others as special cases.</p>
+      <h2>Business problems mix the shapes</h2>
+      <p>Take collections. A defaulted account has fixed details at the date of default, a monthly history of payments, a table of calls and promises to pay, and the text of call notes. Credit scoring for a borrower combines an application table with the monthly histories of several accounts. Demand for a new product combines a sales series with a product table.</p>
+      <p>With separate models, each problem is cut to fit one shape, and what does not fit is dropped or flattened. One model that reads all the shapes keeps the data as it is.</p>
+      <h2>What one model gains</h2>
+      <ul>
+        <li><strong>Transfer across shapes.</strong> Patterns learned on one shape, such as weekly cycles, slow drift or the effect of a recent change, help on the others.</li>
+        <li><strong>One way of working.</strong> One API, one way to evaluate, one set of behaviours to learn and trust.</li>
+        <li><strong>The same rules everywhere.</strong> The rules on time, missing values, row order and names hold for every kind of data.</li>
+        <li><strong>One model to update.</strong> An improvement reaches every use at once.</li>
+      </ul>
+      <h2>How it is measured</h2>
+      <p>A single model has to hold up on the public benchmarks of every shape, not only one. For time series these include GIFT-Eval and fev-bench.<sup><a href="#ref-10">10</a>, <a href="#ref-8">8</a></sup> For tables, TabArena, and for tables with dates, TabReD.<sup><a href="#ref-11">11</a>, <a href="#ref-9">9</a></sup> For databases, RelBench.<sup><a href="#ref-5">5</a></sup></p>
+    </article>
+    </div>
+  </section>
+
+  <section class="tight" id="references">
+    <div class="wrap">
+      <div class="refs">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">Ansari, A. F. et al. <em>Chronos: Learning the Language of Time Series.</em> Transactions on Machine Learning Research, 2024. <a href="https://arxiv.org/abs/2403.07815">arxiv.org/abs/2403.07815</a></li>
+          <li id="ref-2">Das, A., Kong, W., Sen, R. and Zhou, Y. <em>A decoder-only foundation model for time-series forecasting.</em> ICML, 2024. <a href="https://arxiv.org/abs/2310.10688">arxiv.org/abs/2310.10688</a></li>
+          <li id="ref-3">Hollmann, N. et al. <em>Accurate predictions on small data with a tabular foundation model.</em> Nature 637, 319&ndash;326, 2025. <a href="https://doi.org/10.1038/s41586-024-08328-6">doi.org/10.1038/s41586-024-08328-6</a></li>
+          <li id="ref-4">Fey, M. et al. <em>Position: Relational Deep Learning: Graph Representation Learning on Relational Databases.</em> ICML, 2024. <a href="https://arxiv.org/abs/2312.04615">arxiv.org/abs/2312.04615</a></li>
+          <li id="ref-5">Robinson, J. et al. <em>RelBench: A Benchmark for Deep Learning on Relational Databases.</em> NeurIPS Datasets and Benchmarks, 2024. <a href="https://arxiv.org/abs/2407.20060">arxiv.org/abs/2407.20060</a></li>
+          <li id="ref-6">Fey, M. et al. <em>KumoRFM: A Foundation Model for In-Context Learning on Relational Data.</em> Kumo, 2025. <a href="https://kumo.ai/research/kumo_relational_foundation_model.pdf">kumo.ai/research/kumo_relational_foundation_model.pdf</a></li>
+          <li id="ref-7">Hoo, S. B., M&uuml;ller, S., Salinas, D. and Hutter, F. <em>From Tables to Time: Extending TabPFN-v2 to Time Series Forecasting.</em> arXiv:2501.02945, 2025. <a href="https://arxiv.org/abs/2501.02945">arxiv.org/abs/2501.02945</a></li>
+          <li id="ref-8">Shchur, O. et al. <em>fev-bench: A Realistic Benchmark for Time Series Forecasting.</em> arXiv:2509.26468, 2025. <a href="https://arxiv.org/abs/2509.26468">arxiv.org/abs/2509.26468</a></li>
+          <li id="ref-9">Rubachev, I., Kartashev, N., Gorishniy, Y. and Babenko, A. <em>TabReD: Analyzing Pitfalls and Filling the Gaps in Tabular Deep Learning Benchmarks.</em> ICLR, 2025. <a href="https://arxiv.org/abs/2406.19380">arxiv.org/abs/2406.19380</a></li>
+          <li id="ref-10">Aksu, T. et al. <em>GIFT-Eval: A Benchmark for General Time Series Forecasting Model Evaluation.</em> arXiv:2410.10393, 2024. <a href="https://arxiv.org/abs/2410.10393">arxiv.org/abs/2410.10393</a></li>
+          <li id="ref-11">Erickson, N. et al. <em>TabArena: A Living Benchmark for Machine Learning on Tabular Data.</em> NeurIPS Datasets and Benchmarks, 2025. <a href="https://arxiv.org/abs/2506.16791">arxiv.org/abs/2506.16791</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="more">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Structured FM</p>
+          <h2 class="sec-title">Read next</h2>
+        </div>
+        <a class="btn line" href="../../structured-fm/">Classic ML, LLMs and tabSutra compared</a>
+      </div>
+      <div class="learn three">
+        <a class="card article" href="../../structured-fm/why-llms-fail-on-tabular-data/">
+          <span class="kind">Explainer</span>
+          <h3>Why language models fall short on tables</h3>
+          <p>How LLMs read numbers, why they lose track of rows at scale, and why their probabilities cannot be trusted for decisions.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/foundation-model-vs-ml-pipeline/">
+          <span class="kind">Explainer</span>
+          <h3>One pretrained model compared with one pipeline per problem</h3>
+          <p>What a classic machine learning project costs, step by step, and which steps a pretrained model removes.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/data-leakage-and-backtesting/">
+          <span class="kind">Explainer</span>
+          <h3>Keeping the future out of the past</h3>
+          <p>How leakage makes back-tests look better than real use, and how tabSutra uses only what was known at each point in time.</p>
+          <span class="arrow">Read</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">See it on your own data</h2>
+      <p>API access is open to teams on request. The case studies show how tabSutra handles problems in each industry.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="../../case-studies/">Read the case studies</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collections recovery forecasting for each account | tabSutra</title>
+<meta name="description" content="How lenders forecast recoveries on defaulted accounts today with segment averages, and how tabSutra forecasts each account's total recovery and its month-by-month split from payments, contacts and call notes.">
+<link rel="canonical" href="https://tabsutra.com/case-studies/collections-recovery-forecasting/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Collections recovery forecasting for each account">
+<meta property="og:description" content="How lenders forecast recoveries on defaulted accounts today with segment averages, and how tabSutra forecasts each account's total recovery and its month-by-month split from payments, contacts and call notes.">
+<meta property="og:url" content="https://tabsutra.com/case-studies/collections-recovery-forecasting/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/case-studies/collections-recovery-forecasting/#page",
+      "url": "https://tabsutra.com/case-studies/collections-recovery-forecasting/",
+      "name": "Collections recovery forecasting for each account",
+      "description": "How lenders forecast recoveries on defaulted accounts today with segment averages, and how tabSutra forecasts each account's total recovery and its month-by-month split from payments, contacts and call notes.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Case studies",
+          "item": "https://tabsutra.com/case-studies/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Collections",
+          "item": "https://tabsutra.com/case-studies/collections-recovery-forecasting/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do we need accounts that have finished recovering?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They help, because they give complete examples. Open accounts are used too, for the months they have shown so far."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it handle a mix of products?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Cards, personal loans and secured loans are read together. The product is a column like any other."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can call recordings be used?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Once transcribed, they are sent as a text column next to the month they belong to."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the forecasts feed provisioning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each account's total recovery comes with a range, which can feed expected-loss estimates. The lender's own methods, validation and approvals apply."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is our data handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/" aria-current="page">Case studies</a></li>
+        <li><a href="../../structured-fm/">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../case-studies/">Case studies</a> / Collections</nav>
+    <p class="eyebrow">Case study · Collections</p>
+    <h1>Recovery forecasts for collections</h1>
+    <p class="lede">After a loan defaults, the money comes back slowly, over many months, and at a different speed for each customer. This page shows how recoveries are forecast today, and how tabSutra forecasts the total and the monthly split for each account.</p>
+    <div class="facts">
+      <div><b>Industry</b><span>Banks, card issuers, consumer lenders and collection agencies</span></div>
+      <div><b>Question</b><span>How much will each account repay in total, and in each coming month?</span></div>
+      <div><b>Data</b><span>Account details, payments since default, contacts, promises to pay, call notes</span></div>
+      <div><b>Output</b><span>The total recovery and the monthly recoveries of each account, each with a range</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>The business problem</h2>
+      <div>
+        <p>When an account defaults, the lender works to recover what is owed. Recoveries come in over months or years, through payments, settlements and the sale of collateral.</p>
+        <p>The lender needs a forecast of these recoveries for three things. It decides which accounts to call, which to settle and which to sell. It plans the cash it expects to collect. It sets aside provisions for the losses it expects.</p>
+        <p>Here, recoveries are measured as a share of the amount outstanding at the date of default.</p>
+        <h3>What makes it hard</h3>
+        <ul>
+          <li><strong>Two levels of answer.</strong> Both the total recovery of an account and its recovery in each month are needed. The monthly forecasts have to sit sensibly with the total.</li>
+          <li><strong>Most accounts are still open.</strong> For an account that defaulted six months ago, the total is not known yet. Simple methods either drop such accounts or treat what is known so far as final.</li>
+          <li><strong>Recoveries are lumpy.</strong> Many months bring nothing, and then a settlement brings a large amount at once.</li>
+          <li><strong>Collector effort changes the outcome.</strong> Calls, promises to pay and payment plans move recoveries. Much of this is recorded only as text.</li>
+          <li><strong>Outcomes change with the economy.</strong> Recovery rates for the same kind of account rise and fall over time.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>The data a lender usually has</h2>
+      <div>
+        <p>Most of it sits in the collections system, next to the loan system.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Data</th><th scope="col">Example</th><th scope="col">When it is known</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Account at default</th><td data-label="Example">Product, amount outstanding, months on book, collateral</td><td data-label="When it is known">At default</td></tr>
+              <tr><th scope="row">Customer</th><td data-label="Example">Income, other loans, region</td><td data-label="When it is known">At default, sometimes updated</td></tr>
+              <tr><th scope="row">Monthly recoveries</th><td data-label="Example">Amount repaid each month since default</td><td data-label="When it is known">Each month</td></tr>
+              <tr><th scope="row">Contacts</th><td data-label="Example">Calls made and answered, letters, visits</td><td data-label="When it is known">When they happen</td></tr>
+              <tr><th scope="row">Promises and plans</th><td data-label="Example">Promises to pay, payment plans, settlement offers</td><td data-label="When it is known">When they happen</td></tr>
+              <tr><th scope="row">Call notes</th><td data-label="Example">Text written by collectors, or transcripts of calls</td><td data-label="When it is known">When they happen</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>How it is solved today</h2>
+      <div>
+        <p>Most lenders forecast recoveries with segment averages, often kept in a spreadsheet.</p>
+        <ol class="steps">
+          <li>Defaulted accounts are grouped into segments, such as product, size of balance and months since default.</li>
+          <li>For each segment, past recoveries are laid out by month since default and averaged. The result is a recovery curve, often kept as a pivot table.</li>
+          <li>An account's forecast is its segment's curve, applied to its balance.</li>
+          <li>Some lenders add a model that scores the chance of any payment next month, to decide whom to call.</li>
+          <li class="again">The curves are refreshed every quarter or year, and the segments are redrawn when the portfolio changes.</li>
+        </ol>
+        <h3>Where it falls short</h3>
+        <ul>
+          <li>Every account in a segment gets the same curve, whatever its own payments and contacts show.</li>
+          <li>Accounts that are still open are left out of the curves, or counted as if they had finished. Both bias the curves.</li>
+          <li>The text of collector notes is not used.</li>
+          <li>The total and the monthly split come from different methods and do not always agree.</li>
+          <li>A new product or a new collection strategy has no curve of its own for a year or more.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How tabSutra solves it</p>
+        <h2 class="sec-title">Each account gets its own forecast</h2>
+        <p class="intro">You send one row per account and month since default, with that month's payments, contacts and notes. Closed accounts also carry their total recovery. tabSutra predicts each open account's coming months and its total.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Account history</h3>
+          <table><thead><tr><th>Account</th><th>Month</th><th>Recovered</th><th>Calls</th><th>Note</th></tr></thead><tbody><tr><td>D-301</td><td>1</td><td>0%</td><td>4</td><td>Lost job</td></tr><tr><td>D-301</td><td>2</td><td>0%</td><td>3</td><td>Promise, 5 Mar</td></tr><tr><td>D-301</td><td>3</td><td>6%</td><td>2</td><td>Paid part</td></tr><tr><td>D-588</td><td>1</td><td>2%</td><td>1</td><td>&ndash;</td></tr><tr><td>D-588</td><td>2</td><td>2%</td><td>0</td><td>&ndash;</td></tr></tbody></table>
+          <p class="cap">Recovered is the share of the amount outstanding at default.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Reads each account's months in order, with its contacts and notes</li>
+            <li>Predicts each coming month and the total together</li>
+            <li>Learns from closed accounts, and from what open accounts show so far</li>
+            <li>Uses only what was known in each month</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Forecast for open accounts</h3>
+          <table><thead><tr><th>Account</th><th>Next 3 months</th><th>Total by month 24</th></tr></thead><tbody><tr><td>D-301</td><td>14%</td><td>41% (28 to 55%)</td></tr><tr><td>D-588</td><td>5%</td><td>19% (12 to 27%)</td></tr><tr><td>D-742 <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td class="hl">9%</td><td class="hl">33% (18 to 49%)</td></tr></tbody></table>
+          <p class="cap">Every month and every total has its own range.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="two-levels">
+    <div class="wrap prose">
+      <h2>The total and the months, together</h2>
+      <div>
+        <p>tabSutra predicts two answers for each account: the recovery in each coming month, and the total recovery. Both come from the same model in the same call.</p>
+        <p>The total is not the sum of the monthly medians. A settlement that may come in month 7 or in month 9 keeps each month's median small, while the total stays large. Predicting the total as its own answer keeps it right.</p>
+        <div class="card chart-card">
+          <svg viewBox="0 0 640 270" role="img" aria-label="Monthly and total recovery of one account, with a forecast of the total"><line x1="50" y1="230" x2="630" y2="230" stroke="#DCE7E5"/><text x="42" y="234" font-size="11" fill="#86A09F" text-anchor="end">0%</text><line x1="50" y1="188" x2="630" y2="188" stroke="#DCE7E5"/><text x="42" y="192" font-size="11" fill="#86A09F" text-anchor="end">10%</text><line x1="50" y1="146" x2="630" y2="146" stroke="#DCE7E5"/><text x="42" y="150" font-size="11" fill="#86A09F" text-anchor="end">20%</text><line x1="50" y1="104" x2="630" y2="104" stroke="#DCE7E5"/><text x="42" y="108" font-size="11" fill="#86A09F" text-anchor="end">30%</text><line x1="50" y1="62" x2="630" y2="62" stroke="#DCE7E5"/><text x="42" y="66" font-size="11" fill="#86A09F" text-anchor="end">40%</text><line x1="50" y1="20" x2="630" y2="20" stroke="#DCE7E5"/><text x="42" y="24" font-size="11" fill="#86A09F" text-anchor="end">50%</text><polyline points="50.0,230.0 74.2,214.4 98.3,200.7 122.5,188.5 146.7,177.8 170.8,168.4 195.0,160.0 219.2,152.7 243.3,146.2 267.5,140.4 291.7,135.4 315.8,130.9 340.0,127.0 364.2,123.5 388.3,120.4 412.5,117.7 436.7,115.3 460.8,113.2 485.0,111.4 509.2,109.7 533.3,108.3 557.5,107.0 581.7,105.9 605.8,104.9 630.0,104.0" fill="none" stroke="#86A09F" stroke-width="2" stroke-dasharray="6 5"/><text x="412" y="136" font-size="11" fill="#86A09F" text-anchor="middle">segment average</text><rect x="65" y="230" width="18" height="0" fill="#1C8A85" fill-opacity=".55"/><rect x="89" y="230" width="18" height="0" fill="#1C8A85" fill-opacity=".55"/><rect x="114" y="205" width="18" height="25" fill="#1C8A85" fill-opacity=".55"/><rect x="138" y="230" width="18" height="0" fill="#1C8A85" fill-opacity=".55"/><rect x="162" y="217" width="18" height="13" fill="#1C8A85" fill-opacity=".55"/><rect x="186" y="222" width="18" height="8" fill="#1C8A85" fill-opacity=".55"/><polyline points="50.0,230.0 74.2,230.0 98.3,230.0 122.5,204.8 146.7,204.8 170.8,192.2 195.0,183.8" fill="none" stroke="#11615F" stroke-width="2.6"/><polygon points="195.0,183.8 219.2,160.3 243.3,140.8 267.5,124.1 291.7,109.8 315.8,97.3 340.0,86.5 364.2,77.1 388.3,68.8 412.5,61.6 436.7,55.1 460.8,49.3 485.0,44.2 509.2,39.5 533.3,35.3 557.5,31.5 581.7,28.0 605.8,24.7 630.0,21.7 630.0,102.2 605.8,101.7 581.7,101.3 557.5,101.1 533.3,101.2 509.2,101.7 485.0,102.4 460.8,103.7 436.7,105.4 412.5,107.8 388.3,111.0 364.2,115.0 340.0,120.0 315.8,126.3 291.7,133.9 267.5,143.3 243.3,154.7 219.2,168.2 195.0,183.8" fill="#F4A41E" fill-opacity=".2"/><polyline points="195.0,183.8 219.2,164.5 243.3,148.1 267.5,134.2 291.7,122.5 315.8,112.6 340.0,104.2 364.2,97.0 388.3,91.0 412.5,85.9 436.7,81.6 460.8,77.9 485.0,74.9 509.2,72.2 533.3,70.0 557.5,68.1 581.7,66.6 605.8,65.2 630.0,64.1" fill="none" stroke="#B8730A" stroke-width="2.2" stroke-dasharray="6 4"/><text x="626" y="30" font-size="11" fill="#B8730A" text-anchor="end">forecast total, with range</text><line x1="207" y1="20" x2="207" y2="230" stroke="#86A09F" stroke-dasharray="3 5"/><text x="213" y="32" font-size="11" fill="#86A09F">today</text><text x="50" y="248" font-size="11" fill="#86A09F" text-anchor="middle">0</text><text x="195" y="248" font-size="11" fill="#86A09F" text-anchor="middle">6</text><text x="340" y="248" font-size="11" fill="#86A09F" text-anchor="middle">12</text><text x="485" y="248" font-size="11" fill="#86A09F" text-anchor="middle">18</text><text x="630" y="248" font-size="11" fill="#86A09F" text-anchor="middle">24</text><text x="340" y="266" font-size="12" fill="#86A09F" text-anchor="middle">months since default</text></svg>
+        </div>
+        <p style="margin-top:12px;font-size:14.5px;color:var(--faint)">One account, six months after default. The bars are monthly recoveries and the solid line is the total so far. The band is the forecast of the total, with its range. The dashed line is the average curve of the account's segment, which the classic method would apply to it.</p>
+        <p>The forecast total is never below what the account has already repaid.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>Open accounts are not thrown away</h2>
+      <div>
+        <p>An account that defaulted six months ago has six months of known payments and an unknown total. Classic recovery curves either drop such accounts or count them as finished.</p>
+        <p>tabSutra uses both kinds. Closed accounts give complete examples. Open accounts add what they have shown so far. The most recent accounts, which look most like the accounts being worked today, are not left out.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>What collectors write</h2>
+      <div>
+        <p>Collector notes and call transcripts carry signals that numbers do not, such as a lost job, a dispute, or a promise to pay on a date.</p>
+        <p>They are sent as a text column. tabSutra reads them next to the payments and contacts of the same month.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="public-data">
+    <div class="wrap prose">
+      <h2>Public data with the same shape</h2>
+      <div>
+        <p>No public leaderboard covers collections. These public datasets have the same shape: loans followed month by month through default and recovery.</p>
+        <div class="card compare-card">
+          <table class="compare two plain pub">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Source</th><th scope="col">What it tests</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Single-Family Loan-Level Dataset</th><td data-label="Source">Freddie Mac</td><td data-label="What it tests">Monthly performance of mortgages, with recoveries and losses after default</td></tr>
+              <tr><th scope="row">Single-Family Loan Performance Data</th><td data-label="Source">Fannie Mae</td><td data-label="What it tests">The same shape, for another large mortgage book</td></tr>
+              <tr><th scope="row">Lending Club loan data</th><td data-label="Source">Lending Club</td><td data-label="What it tests">Recoveries on charged-off consumer loans, as one total per loan</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The fair test is a back-test. Stand at a past month, forecast each open account, and compare with what was recovered afterwards. This is a test on public data, not a leaderboard.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Side by side</p>
+        <h2 class="sec-title">Segment recovery curves compared with tabSutra</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col"></th><th scope="col">Segment recovery curves</th><th scope="col">tabSutra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Unit of forecast</th><td data-label="Segment recovery curves">A segment</td><td data-label="tabSutra" class="us">Each account</td></tr>
+              <tr><th scope="row">The account's own payments and contacts</th><td data-label="Segment recovery curves">Not used once the segment is set</td><td data-label="tabSutra" class="us">Read month by month</td></tr>
+              <tr><th scope="row">Open accounts</th><td data-label="Segment recovery curves">Dropped, or counted as finished</td><td data-label="tabSutra" class="us">Used for what they show so far</td></tr>
+              <tr><th scope="row">Collector notes</th><td data-label="Segment recovery curves">Not used</td><td data-label="tabSutra" class="us">Read as text</td></tr>
+              <tr><th scope="row">Total and monthly split</th><td data-label="Segment recovery curves">From different methods</td><td data-label="tabSutra" class="us">From one model, in one call</td></tr>
+              <tr><th scope="row">New product or strategy</th><td data-label="Segment recovery curves">No curve for a year or more</td><td data-label="tabSutra" class="us">Forecast from its first months, with older accounts as context</td></tr>
+              <tr><th scope="row">Range</th><td data-label="Segment recovery curves">Rarely</td><td data-label="tabSutra" class="us">For every month and for the total</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Benefits</p>
+        <h2 class="sec-title">What the business gets</h2>
+      </div>
+      <div class="fits">
+        <div class="card"><h3>Collector time where it pays</h3><p>Accounts are ranked by the recovery expected in the coming months.</p></div>
+        <div class="card"><h3>Cash plans by month</h3><p>Monthly forecasts that sit consistently with each account's total.</p></div>
+        <div class="card"><h3>Provisions from account-level forecasts</h3><p>Expected losses built up from each account, not from segment averages.</p></div>
+        <div class="card"><h3>Settle or sell on data</h3><p>An offer can be compared with the expected recovery of each account and its range.</p></div>
+        <div class="card"><h3>Notes put to use</h3><p>What collectors write is read, not left in the system.</p></div>
+        <div class="card"><h3>No curves to maintain</h3><p>There are no pivot tables to refresh and no segments to redraw.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="faq">
+    <div class="wrap prose">
+      <h2>Questions</h2>
+      <div>
+        <div class="faq">
+        <details class="card"><summary>Do we need accounts that have finished recovering?</summary><p>They help, because they give complete examples. Open accounts are used too, for the months they have shown so far.</p></details>
+        <details class="card"><summary>Can it handle a mix of products?</summary><p>Yes. Cards, personal loans and secured loans are read together. The product is a column like any other.</p></details>
+        <details class="card"><summary>Can call recordings be used?</summary><p>Yes. Once transcribed, they are sent as a text column next to the month they belong to.</p></details>
+        <details class="card"><summary>Can the forecasts feed provisioning?</summary><p>Each account's total recovery comes with a range, which can feed expected-loss estimates. The lender's own methods, validation and approvals apply.</p></details>
+        <details class="card"><summary>How is our data handled?</summary><p>Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="related">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Related</p>
+          <h2 class="sec-title">Other case studies</h2>
+        </div>
+        <a class="btn line" href="../../case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case" href="../../case-studies/credit-scoring/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span>
+            <span class="tag">Lending</span>
+          </div>
+          <h3>Credit scoring for thin files and new portfolios</h3>
+          <p>A new product or market starts with a few hundred loans. Many applicants have little credit history.</p>
+          <dl>
+            <div><dt>Today</dt><dd>A scorecard needs thousands of past loans. Payment histories are flattened into summary features.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">A new portfolio is scored from its first loans. Each account's payments are read as a sequence.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/ecommerce-customer-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9h4M7 12h7"/></svg></span>
+            <span class="tag">E-commerce</span>
+          </div>
+          <h3>Churn, spend and next purchase from an order database</h3>
+          <p>Customers, orders, products and reviews sit in separate tables, joined by keys.</p>
+          <dl>
+            <div><dt>Today</dt><dd>The tables are flattened into one row per customer. Which products were bought, and in what order, is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">The database is read as it is. Churn, spend and next purchases come from the same model.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/ev-battery-health-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M19.5 10.5h2v3h-2"/><path d="M11.5 8.8 9 12.2h3.2l-1.7 3"/></svg></span>
+            <span class="tag">Electric vehicle fleets</span>
+          </div>
+          <h3>Battery health and downtime for EV fleets</h3>
+          <p>Battery management systems log voltage, temperature, charge cycles and faults for every vehicle, many times a day.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Readings are cut down to monthly averages, and much of the signal is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Full reading histories are read across the fleet to predict battery health, downtime and residual value.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Forecast recoveries for every account</h2>
+      <p>API access is open to teams on request. The documentation has a worked example for collections.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com/use-cases/collections">Read the collections guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit scoring for thin files and new portfolios | tabSutra</title>
+<meta name="description" content="How lenders build application and behaviour scores today, why thin files and new portfolios are hard for scorecards, and how tabSutra scores them from a few hundred loans and full payment histories.">
+<link rel="canonical" href="https://tabsutra.com/case-studies/credit-scoring/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Credit scoring for thin files and new portfolios">
+<meta property="og:description" content="How lenders build application and behaviour scores today, why thin files and new portfolios are hard for scorecards, and how tabSutra scores them from a few hundred loans and full payment histories.">
+<meta property="og:url" content="https://tabsutra.com/case-studies/credit-scoring/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/case-studies/credit-scoring/#page",
+      "url": "https://tabsutra.com/case-studies/credit-scoring/",
+      "name": "Credit scoring for thin files and new portfolios",
+      "description": "How lenders build application and behaviour scores today, why thin files and new portfolios are hard for scorecards, and how tabSutra scores them from a few hundred loans and full payment histories.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Case studies",
+          "item": "https://tabsutra.com/case-studies/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Credit scoring",
+          "item": "https://tabsutra.com/case-studies/credit-scoring/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many past loans does tabSutra need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no fixed minimum. With a few hundred loans, the model relies more on what it learned in pretraining. As outcomes build up, it relies more on your own loans. A learning-curve test on your data shows where it stands against your current method."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are loans without a final outcome handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A loan enters the context only once its outcome window has ended. A score made today uses only the outcomes known today."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the scores be explained to a regulator?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each score comes with the contribution of each input, which can be turned into reason codes for declined applications. As with any model, the lender's own validation and approval process applies."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the score change if we rename a variable or reorder columns?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The same data gives the same score, whatever the columns are called and in whatever order they come."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is our data handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/" aria-current="page">Case studies</a></li>
+        <li><a href="../../structured-fm/">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../case-studies/">Case studies</a> / Credit scoring</nav>
+    <p class="eyebrow">Case study · Lending</p>
+    <h1>Credit scoring for thin files and new portfolios</h1>
+    <p class="lede">A lender that launches a new product, enters a new market or lends to people with little credit history has few past loans to learn from. This page shows how credit scores are built today, where thin data breaks them, and how tabSutra scores such applicants and accounts.</p>
+    <div class="facts">
+      <div><b>Industry</b><span>Banks, card issuers, consumer lenders and fintech lenders</span></div>
+      <div><b>Question</b><span>Will an applicant or an account go bad within the next 12 months?</span></div>
+      <div><b>Data</b><span>Applications, bureau records, monthly payment histories, call notes</span></div>
+      <div><b>Output</b><span>A probability for each applicant, account and borrower, with the reasons behind it</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>The business problem</h2>
+      <div>
+        <p>A credit score ranks applicants and accounts by how likely they are to go bad, for example to fall 90 days behind within 12 months.</p>
+        <p>Lenders use two kinds of score. An application score is made once, when a loan is requested. A behaviour score is made every month for the accounts already on the books.</p>
+        <p>The scores decide who gets a loan, at what limit and price, and which accounts get early attention.</p>
+        <h3>What makes it hard</h3>
+        <ul>
+          <li><strong>New portfolios start small.</strong> A new product, branch or market has a few hundred loans with known outcomes in its first year. A scorecard usually needs thousands.</li>
+          <li><strong>Outcomes arrive late.</strong> A 12-month outcome is known only 12 months after the loan. The most recent loans, which look most like today's applicants, have no outcome yet.</li>
+          <li><strong>Thin files.</strong> Young applicants, the self-employed and people new to credit have little or no bureau history. The variables a scorecard relies on are mostly empty for them.</li>
+          <li><strong>Histories are long and uneven.</strong> A borrower may hold several accounts, each with years of monthly records, opened at different times.</li>
+          <li><strong>The population drifts.</strong> Interest rates, policy changes and marketing change who applies. A score built on last year's applicants slowly loses its ranking power.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>The data a lender usually has</h2>
+      <div>
+        <p>Most of this sits in the loan system, the bureau feed and the collections system.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Data</th><th scope="col">Example</th><th scope="col">When it is known</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Application</th><td data-label="Example">Income, employment, loan amount, tenure, channel</td><td data-label="When it is known">At application</td></tr>
+              <tr><th scope="row">Bureau records</th><td data-label="Example">Other loans and cards, limits, balances, past delays</td><td data-label="When it is known">At application, refreshed monthly</td></tr>
+              <tr><th scope="row">Payment history</th><td data-label="Example">Amount due, amount paid and days past due, per account per month</td><td data-label="When it is known">Monthly, for accounts on the books</td></tr>
+              <tr><th scope="row">Transactions</th><td data-label="Example">Card spend, account inflows and outflows</td><td data-label="When it is known">Daily, for the lender's own customers</td></tr>
+              <tr><th scope="row">Call notes</th><td data-label="Example">Promises to pay, disputes, notes written by staff</td><td data-label="When it is known">When they happen</td></tr>
+              <tr><th scope="row">Outcome</th><td data-label="Example">Went bad within 12 months, or not</td><td data-label="When it is known">12 months after the score date</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>How it is solved today</h2>
+      <div>
+        <p>The usual approach is a scorecard built by a credit analytics team.</p>
+        <ol class="steps">
+          <li>Past loans with a full 12-month outcome window are collected. Recent loans are left out, because their outcome is not known yet.</li>
+          <li>Variables are built by hand, such as the worst delay in 3, 6 and 12 months, the number of enquiries, utilisation, and months since the last delay. A behaviour scorecard often starts from several hundred candidates.</li>
+          <li>Each variable is binned and turned into weights of evidence, and a logistic regression is fitted. Some lenders use gradient-boosted trees instead.</li>
+          <li>The score is validated on a later period, documented and approved.</li>
+          <li>A new portfolio with too few loans uses a generic bureau score, or the scorecard of a similar product, until enough outcomes build up. This often takes one to two years.</li>
+          <li class="again">When the population drifts, the scorecard is rebuilt.</li>
+        </ol>
+        <h3>Where it falls short</h3>
+        <ul>
+          <li>With a few hundred loans, the bins and weights are unstable. Many lenders wait a year or more before they have a score of their own.</li>
+          <li>Summary variables lose the shape of a history. A payment that shrinks a little every month is invisible until someone builds a variable for it.</li>
+          <li>A borrower with several accounts is reduced to totals and maxima across the accounts.</li>
+          <li>Thin-file applicants have empty bureau variables. They land in a default bin, which says little about them.</li>
+          <li>Text, such as call notes, is usually left out.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How tabSutra solves it</p>
+        <h2 class="sec-title">Past loans become the context, not training data</h2>
+        <p class="intro">You send the past loans with known outcomes, and the applications or accounts to score, in one call. The model reads the past loans as context and gives a probability for each new one. Nothing is trained for your portfolio, so a few hundred outcomes are enough to start.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Accounts with their history</h3>
+          <table><thead><tr><th>Account</th><th>Month</th><th>Due</th><th>Paid</th><th>Days late</th></tr></thead><tbody><tr><td>A-1041</td><td>Jan</td><td>420</td><td>420</td><td>0</td></tr><tr><td>A-1041</td><td>Feb</td><td>420</td><td>200</td><td>30</td></tr><tr><td>A-1041</td><td>Mar</td><td>420</td><td>0</td><td>60</td></tr><tr><td>B-2290</td><td>Mar</td><td>180</td><td>180</td><td>0</td></tr><tr><td>C-3307 <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td>Mar</td><td>260</td><td>260</td><td>0</td></tr></tbody></table>
+          <p class="cap">One row per account and month. Past accounts also carry their outcome.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Reads each account's months as a history, in order</li>
+            <li>Reads a borrower's accounts together</li>
+            <li>Uses only what was known at each score date</li>
+            <li>Brings what it learned in pretraining to a small portfolio</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Scores at 31 March</h3>
+          <table><thead><tr><th>Account</th><th>Bad in 12 months</th></tr></thead><tbody><tr><td>A-1041</td><td>0.38</td></tr><tr><td>B-2290</td><td>0.04</td></tr><tr><td>C-3307 <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td>0.09</td></tr><tr><td>Borrower 551, 3 accounts</td><td class="hl">0.21</td></tr></tbody></table>
+          <p class="cap">A probability for each account, and for each borrower across their accounts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="thin-files">
+    <div class="wrap prose">
+      <h2>Thin files and new portfolios</h2>
+      <div>
+        <p>A classic model learns everything from your own loans. With 300 outcomes, it has 300 examples. The weights it fits move a lot from one sample to the next.</p>
+        <p>tabSutra is pretrained on a very large number of tables. It has already seen how payment delays, utilisation, income and loan size tend to relate to default in many settings. On your data, it starts from that and adjusts to your few hundred loans. Small samples are where a pretrained model gains most over a model trained from scratch.</p>
+        <p>The same holds for thin-file applicants inside one portfolio. An applicant with no bureau record is compared with similar applicants on what is known, such as income, employment, channel and the loan asked for. They are not placed in a default bin.</p>
+        <p class="note-box">As the portfolio grows, the same call simply gets more context. There is no switch from a generic score to a score of your own, and no rebuild.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="histories">
+    <div class="wrap prose">
+      <h2>Payment histories read as sequences</h2>
+      <div>
+        <p>Summary variables capture some of a history, such as the months since the last delay. But each one has to be thought of, built and tested by hand. The shape of a history is usually not among them.</p>
+        <div class="card chart-card">
+          <svg viewBox="0 0 640 270" role="img" aria-label="Share of the amount due that was paid each month, for two accounts"><line x1="110" y1="95" x2="630" y2="95" stroke="#DCE7E5"/><text x="0" y="73" font-size="13" font-weight="700" fill="#0D2426">Account A</text><text x="0" y="89" font-size="11" fill="#86A09F">paid / due</text><rect x="116" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="159" y="35" width="32" height="60" fill="none" stroke="#F4A41E" stroke-dasharray="3 3"/><text x="175" y="69" font-size="10" fill="#B8730A" text-anchor="middle">30d</text><text x="175" y="81" font-size="10" fill="#B8730A" text-anchor="middle">late</text><rect x="202" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="245" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="288" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="331" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="374" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="417" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="460" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="503" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="546" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><rect x="589" y="35" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><line x1="110" y1="205" x2="630" y2="205" stroke="#DCE7E5"/><text x="0" y="183" font-size="13" font-weight="700" fill="#0D2426">Account B</text><text x="0" y="199" font-size="11" fill="#86A09F">paid / due</text><rect x="116" y="145" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><text x="132" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Dec</text><rect x="159" y="145" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><text x="175" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Jan</text><rect x="202" y="145" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><text x="218" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Feb</text><rect x="245" y="145" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><text x="261" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Mar</text><rect x="288" y="145" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><text x="304" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Apr</text><rect x="331" y="145" width="32" height="60" fill="#11615F" fill-opacity="0.75"/><text x="347" y="223" font-size="11" fill="#86A09F" text-anchor="middle">May</text><rect x="374" y="151" width="32" height="54" fill="#1C8A85" fill-opacity="0.55"/><text x="390" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Jun</text><rect x="417" y="157" width="32" height="48" fill="#1C8A85" fill-opacity="0.55"/><text x="433" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Jul</text><rect x="460" y="163" width="32" height="42" fill="#1C8A85" fill-opacity="0.55"/><text x="476" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Aug</text><rect x="503" y="169" width="32" height="36" fill="#1C8A85" fill-opacity="0.55"/><text x="519" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Sep</text><rect x="546" y="175" width="32" height="30" fill="#1C8A85" fill-opacity="0.55"/><text x="562" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Oct</text><rect x="589" y="145" width="32" height="60" fill="none" stroke="#F4A41E" stroke-dasharray="3 3"/><text x="605" y="179" font-size="10" fill="#B8730A" text-anchor="middle">30d</text><text x="605" y="191" font-size="10" fill="#B8730A" text-anchor="middle">late</text><text x="605" y="223" font-size="11" fill="#86A09F" text-anchor="middle">Nov</text></svg>
+        </div>
+        <p style="margin-top:12px;font-size:14.5px;color:var(--faint)">Both accounts have one 30-day delay in the last 12 months. Account A missed one payment a year ago and has paid in full since. Account B is paying a little less every month. A summary such as &ldquo;worst delay in 12 months&rdquo; treats the two the same.</p>
+        <p>tabSutra reads each account month by month, so the difference between the two is part of what it sees.</p>
+        <p>The accounts of one borrower are read together. The model sees which account started to slip first, and gives a score for each account and for the borrower.</p>
+        <p>Call notes can be added as a text column, next to the payments of the same month.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="public-data">
+    <div class="wrap prose">
+      <h2>Public data with the same shape</h2>
+      <div>
+        <p>These public datasets have the same shape as the problem. They are listed so that the approach can be checked on open data.</p>
+        <div class="card compare-card">
+          <table class="compare two plain pub">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Source</th><th scope="col">What it tests</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Credit-G (German credit)</th><td data-label="Source">TabArena</td><td data-label="What it tests">1,000 applicants, the size of a new product's first year</td></tr>
+              <tr><th scope="row">HELOC (FICO)</th><td data-label="Source">TabArena</td><td data-label="What it tests">Home equity lines, with bureau-style variables</td></tr>
+              <tr><th scope="row">Give Me Some Credit</th><td data-label="Source">TabArena</td><td data-label="What it tests">150,000 borrowers. Can be cut down to 250, 500 or 1,000 to mimic a new portfolio</td></tr>
+              <tr><th scope="row">Taiwan credit card default</th><td data-label="Source">TabArena</td><td data-label="What it tests">Six months of repayment status and bills, given as flattened columns</td></tr>
+              <tr><th scope="row">HomeCredit Default</th><td data-label="Source">TabReD</td><td data-label="What it tests">Later loans scored from earlier ones, as in real use</td></tr>
+              <tr><th scope="row">Home Credit Default Risk</th><td data-label="Source">Kaggle</td><td data-label="What it tests">Bureau and repayment tables per applicant, including applicants with no bureau record</td></tr>
+              <tr><th scope="row">American Express Default Prediction</th><td data-label="Source">Kaggle</td><td data-label="What it tests">Up to 13 monthly statements per customer</td></tr>
+              <tr><th scope="row">Home Credit Credit Risk Model Stability</th><td data-label="Source">Kaggle</td><td data-label="What it tests">Scored on how steady the ranking stays from week to week</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The fair test for a new portfolio is a learning curve. A large dataset is cut down to a few hundred loans, and tabSutra is compared with logistic regression and boosted trees at each size.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Side by side</p>
+        <h2 class="sec-title">Scorecard compared with tabSutra</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col"></th><th scope="col">Scorecard or boosted trees</th><th scope="col">tabSutra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Loans needed before the first score</th><td data-label="Scorecard or boosted trees">Usually thousands, with full outcomes</td><td data-label="tabSutra" class="us">A few hundred</td></tr>
+              <tr><th scope="row">New product or market</th><td data-label="Scorecard or boosted trees">A generic or borrowed score for a year or more</td><td data-label="tabSutra" class="us">Its own score from the first outcomes</td></tr>
+              <tr><th scope="row">Thin-file applicants</th><td data-label="Scorecard or boosted trees">A default bin for missing bureau data</td><td data-label="tabSutra" class="us">Compared with similar applicants on what is known</td></tr>
+              <tr><th scope="row">Payment histories</th><td data-label="Scorecard or boosted trees">Summary variables built by hand</td><td data-label="tabSutra" class="us">Read month by month</td></tr>
+              <tr><th scope="row">Several accounts per borrower</th><td data-label="Scorecard or boosted trees">Totals and maxima</td><td data-label="tabSutra" class="us">Read together, with a score for each account and the borrower</td></tr>
+              <tr><th scope="row">Call notes</th><td data-label="Scorecard or boosted trees">Usually left out</td><td data-label="tabSutra" class="us">Read as a text column</td></tr>
+              <tr><th scope="row">Drift</th><td data-label="Scorecard or boosted trees">Scorecard rebuilt</td><td data-label="tabSutra" class="us">Recent outcomes added to the context</td></tr>
+              <tr><th scope="row">Reasons for a decision</th><td data-label="Scorecard or boosted trees">Points per variable</td><td data-label="tabSutra" class="us">The contribution of each input to each score</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Benefits</p>
+        <h2 class="sec-title">What the business gets</h2>
+      </div>
+      <div class="fits">
+        <div class="card"><h3>Score a new portfolio early</h3><p>Lending decisions use your own loans from the first few hundred outcomes, not a borrowed score.</p></div>
+        <div class="card"><h3>Lend to thin-file applicants</h3><p>Applicants with little credit history are judged on what is known about them, not put in a default bin.</p></div>
+        <div class="card"><h3>See risk building up</h3><p>Payment histories are read as they are, so a slow slide shows before it turns into missed payments.</p></div>
+        <div class="card"><h3>One model for both scores</h3><p>The same model scores new applications and live accounts every month.</p></div>
+        <div class="card"><h3>Keep up with drift</h3><p>New outcomes go into the context of the next call. There is no rebuild cycle.</p></div>
+        <div class="card"><h3>Reasons for every score</h3><p>Each score comes with the inputs that moved it. Credit teams can turn these into reason codes.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="faq">
+    <div class="wrap prose">
+      <h2>Questions</h2>
+      <div>
+        <div class="faq">
+        <details class="card"><summary>How many past loans does tabSutra need?</summary><p>There is no fixed minimum. With a few hundred loans, the model relies more on what it learned in pretraining. As outcomes build up, it relies more on your own loans. A learning-curve test on your data shows where it stands against your current method.</p></details>
+        <details class="card"><summary>How are loans without a final outcome handled?</summary><p>A loan enters the context only once its outcome window has ended. A score made today uses only the outcomes known today.</p></details>
+        <details class="card"><summary>Can the scores be explained to a regulator?</summary><p>Each score comes with the contribution of each input, which can be turned into reason codes for declined applications. As with any model, the lender's own validation and approval process applies.</p></details>
+        <details class="card"><summary>Does the score change if we rename a variable or reorder columns?</summary><p>No. The same data gives the same score, whatever the columns are called and in whatever order they come.</p></details>
+        <details class="card"><summary>How is our data handled?</summary><p>Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="related">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Related</p>
+          <h2 class="sec-title">Other case studies</h2>
+        </div>
+        <a class="btn line" href="../../case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case" href="../../case-studies/collections-recovery-forecasting/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M4 18h16"/><path d="M6 15l4-4 3 2 5-6"/><path d="M15 7h3v3"/></svg></span>
+            <span class="tag">Collections</span>
+          </div>
+          <h3>Recovery forecasts for collections</h3>
+          <p>After a default, recoveries come in over many months, at different speeds for different customers.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Recovery curves are pivoted averages by segment and month of default.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Each customer gets a forecast of total recovery and its month-by-month split.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/ecommerce-customer-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9h4M7 12h7"/></svg></span>
+            <span class="tag">E-commerce</span>
+          </div>
+          <h3>Churn, spend and next purchase from an order database</h3>
+          <p>Customers, orders, products and reviews sit in separate tables, joined by keys.</p>
+          <dl>
+            <div><dt>Today</dt><dd>The tables are flattened into one row per customer. Which products were bought, and in what order, is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">The database is read as it is. Churn, spend and next purchases come from the same model.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/ev-battery-health-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M19.5 10.5h2v3h-2"/><path d="M11.5 8.8 9 12.2h3.2l-1.7 3"/></svg></span>
+            <span class="tag">Electric vehicle fleets</span>
+          </div>
+          <h3>Battery health and downtime for EV fleets</h3>
+          <p>Battery management systems log voltage, temperature, charge cycles and faults for every vehicle, many times a day.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Readings are cut down to monthly averages, and much of the signal is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Full reading histories are read across the fleet to predict battery health, downtime and residual value.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Score a new portfolio from its first loans</h2>
+      <p>API access is open to teams on request. The documentation has a worked example for application and behaviour scores.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com/use-cases/credit-scoring">Read the credit scoring guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

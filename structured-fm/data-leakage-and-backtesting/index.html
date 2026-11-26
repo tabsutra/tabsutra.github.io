@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data leakage and back-testing: keeping the future out of the past | tabSutra</title>
+<meta name="description" content="What data leakage is, how common it is according to research, the leaks most often found in business data, how to back-test a prediction model properly, and how tabSutra keeps time.">
+<link rel="canonical" href="https://tabsutra.com/structured-fm/data-leakage-and-backtesting/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Data leakage and back-testing: keeping the future out of the past">
+<meta property="og:description" content="What data leakage is, how common it is according to research, the leaks most often found in business data, how to back-test a prediction model properly, and how tabSutra keeps time.">
+<meta property="og:url" content="https://tabsutra.com/structured-fm/data-leakage-and-backtesting/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/structured-fm/data-leakage-and-backtesting/#page",
+      "url": "https://tabsutra.com/structured-fm/data-leakage-and-backtesting/",
+      "name": "Data leakage and back-testing: keeping the future out of the past",
+      "description": "What data leakage is, how common it is according to research, the leaks most often found in business data, how to back-test a prediction model properly, and how tabSutra keeps time.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Structured FM",
+          "item": "https://tabsutra.com/structured-fm/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Keeping the future out of the past",
+          "item": "https://tabsutra.com/structured-fm/data-leakage-and-backtesting/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Keeping the future out of the past",
+      "description": "What data leakage is, how common it is according to research, the leaks most often found in business data, how to back-test a prediction model properly, and how tabSutra keeps time.",
+      "url": "https://tabsutra.com/structured-fm/data-leakage-and-backtesting/",
+      "datePublished": "2026-11-26",
+      "author": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      },
+      "citation": [
+        "Kaufman, S., Rosset, S., Perlich, C. and Stitelman, O. Leakage in data mining: Formulation, detection, and avoidance. ACM Transactions on Knowledge Discovery from Data 6(4), 2012.",
+        "Kapoor, S. and Narayanan, A. Leakage and the reproducibility crisis in machine-learning-based science. Patterns 4(9), 2023.",
+        "Rubachev, I., Kartashev, N., Gorishniy, Y. and Babenko, A. TabReD: Analyzing Pitfalls and Filling the Gaps in Tabular Deep Learning Benchmarks. ICLR, 2025.",
+        "Tashman, L. J. Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting 16(4), 437&ndash;450, 2000.",
+        "Hyndman, R. J. and Athanasopoulos, G. Forecasting: Principles and Practice, 3rd edition, section 5.10, Time series cross-validation. OTexts, 2021.",
+        "Bergmeir, C. and Ben&iacute;tez, J. M. On the use of cross-validation for time series predictor evaluation. Information Sciences 191, 192&ndash;213, 2012."
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/">Case studies</a></li>
+        <li><a href="../../structured-fm/" aria-current="page">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../structured-fm/">Structured FM</a> / Keeping the future out of the past</nav>
+    <p class="eyebrow">Structured FM · Explainer</p>
+    <h1>Keeping the future out of the past</h1>
+    <p class="lede">A model that looks excellent in testing and disappoints in use has often seen the future during testing. This article explains how that happens with business data, what research shows about how common it is, and how tabSutra prevents it.</p>
+    <p class="meta-line">8 minute read · 6 references</p>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap">
+    <article class="article">
+      <h2>What leakage is</h2>
+      <p>Kaufman and colleagues defined leakage as information in the training data that would not be available when the model is used.<sup><a href="#ref-1">1</a></sup> The model learns from it, scores well in testing, and then loses that information in real use.</p>
+      <p>In business data, most leakage is about time. A value that was only known after the date of the prediction finds its way into the inputs, or into the examples the model learns from.</p>
+      <h2>How common it is</h2>
+      <p>Kapoor and Narayanan surveyed the use of machine learning in science. They found leakage in 17 research fields, affecting hundreds of published papers, and grouped it into eight types. Several of them are about time, such as using data from after the period being predicted.<sup><a href="#ref-2">2</a></sup></p>
+      <p>In a business, the same mistake shows up as a back-test that the live model never matches.</p>
+      <h2>Random splits flatter models on dated data</h2>
+      <p>The usual way to test a model is to hold out a random share of the rows. When rows have dates, this puts later rows in the training set and earlier rows in the test set. The model is tested on a past it has already seen the future of.</p>
+      <p>Rubachev and colleagues built TabReD from industry datasets with real time order. They found that random splits can give overly optimistic estimates, and that the choice of split changes the scores, their spread, and even which method comes out on top.<sup><a href="#ref-3">3</a></sup></p>
+      <p>Forecasting settled this question long ago. Tashman reviewed out-of-sample testing and set out the case for rolling forecast origins.<sup><a href="#ref-4">4</a></sup> Hyndman and Athanasopoulos describe the same method as time series cross-validation.<sup><a href="#ref-5">5</a></sup> Bergmeir and Ben&iacute;tez studied when cross-validation is safe for time series and when it is not.<sup><a href="#ref-6">6</a></sup></p>
+      <h2>Five leaks common in business data</h2>
+      <ol>
+        <li><strong>Answers that are known only later.</strong> A 12-month default flag on a loan made last month says &ldquo;not bad yet&rdquo;, not &ldquo;good&rdquo;. Using it as an answer teaches the model that recent loans are safe.</li>
+        <li><strong>Inputs computed after the prediction date.</strong> A month-end balance used for a score made on the 15th of the month.</li>
+        <li><strong>Fields overwritten after the event.</strong> A status code that changes to &ldquo;written off&rdquo; once an account defaults, read back as if it had always been there.</li>
+        <li><strong>Plans entered after the fact.</strong> A promotion added to the calendar after the forecast was made, used in testing as if it had been known.</li>
+        <li><strong>The same customer on both sides.</strong> Rows of one customer in both the training and the test data, so that the model recognises the customer instead of the pattern.</li>
+      </ol>
+      <h2>Back-testing the right way</h2>
+      <p>A fair back-test stands at a date in the past and uses only what was known on that date.</p>
+      <ol>
+        <li>Pick a past date to stand at.</li>
+        <li>Take only the rows, values and answers that were known by that date.</li>
+        <li>Predict what happens after it.</li>
+        <li>Compare the predictions with what actually happened.</li>
+        <li>Repeat for several dates, and compare with the current method on the same dates.</li>
+      </ol>
+      <figure class="card chart-card">
+        <svg viewBox="0 0 640 230" role="img" aria-label="Timeline of loans, their 12-month outcome windows and the score date"><line x1="30" y1="190" x2="620" y2="190" stroke="#86A09F"/><line x1="30" y1="186" x2="30" y2="194" stroke="#86A09F"/><text x="30" y="212" font-size="11" fill="#86A09F" text-anchor="middle">Jan, year 1</text><line x1="266" y1="186" x2="266" y2="194" stroke="#86A09F"/><text x="266" y="212" font-size="11" fill="#86A09F" text-anchor="middle">Jan, year 2</text><line x1="502" y1="186" x2="502" y2="194" stroke="#86A09F"/><text x="502" y="212" font-size="11" fill="#86A09F" text-anchor="middle">Jan, year 3</text><line x1="502" y1="14" x2="502" y2="190" stroke="#B8730A" stroke-dasharray="5 4"/><text x="508" y="24" font-size="11" fill="#B8730A">score date</text><circle cx="49.7" cy="40" r="5" fill="#11615F"/><line x1="49.7" y1="40" x2="285.7" y2="40" stroke="#11615F" stroke-width="3" stroke-opacity="0.55" /><rect x="281.7" y="36" width="8" height="8" fill="#11615F"/><circle cx="108.7" cy="59" r="5" fill="#11615F"/><line x1="108.7" y1="59" x2="344.7" y2="59" stroke="#11615F" stroke-width="3" stroke-opacity="0.55" /><rect x="340.7" y="55" width="8" height="8" fill="#11615F"/><circle cx="167.7" cy="78" r="5" fill="#11615F"/><line x1="167.7" y1="78" x2="403.7" y2="78" stroke="#11615F" stroke-width="3" stroke-opacity="0.55" /><rect x="399.7" y="74" width="8" height="8" fill="#11615F"/><circle cx="226.7" cy="97" r="5" fill="#11615F"/><line x1="226.7" y1="97" x2="462.7" y2="97" stroke="#11615F" stroke-width="3" stroke-opacity="0.55" /><rect x="458.7" y="93" width="8" height="8" fill="#11615F"/><circle cx="305.3" cy="116" r="5" fill="#86A09F"/><line x1="305.3" y1="116" x2="541.3" y2="116" stroke="#86A09F" stroke-width="3" stroke-opacity="0.35" stroke-dasharray="4 4"/><circle cx="384.0" cy="135" r="5" fill="#86A09F"/><line x1="384.0" y1="135" x2="620.0" y2="135" stroke="#86A09F" stroke-width="3" stroke-opacity="0.35" stroke-dasharray="4 4"/><circle cx="443.0" cy="154" r="5" fill="#86A09F"/><line x1="443.0" y1="154" x2="679.0" y2="154" stroke="#86A09F" stroke-width="3" stroke-opacity="0.35" stroke-dasharray="4 4"/><text x="50" y="28" font-size="11" fill="#11615F">outcome known: in the context</text><text x="305" y="179" font-size="11" fill="#86A09F">outcome window still open: not in the context</text><circle cx="513.8" cy="70" r="6" fill="#F4A41E"/><text x="525.6" y="74" font-size="11" fill="#B8730A">new application</text></svg>
+        <figcaption>For a 12-month outcome, only loans whose 12 months have passed by the score date can serve as examples. Recent loans are still inside their outcome window. Their answers are not known yet, so they stay out of the context.</figcaption>
+      </figure>
+      <h2>How tabSutra keeps time</h2>
+      <ul>
+        <li>Every row carries the time its values became known and the time its answer became known.</li>
+        <li>A row to predict reads only answers that were known strictly before its own values were known.</li>
+        <li>A row reads the earlier rows of its own customer, account or machine, and nothing dated after it.</li>
+        <li>In a database, every table is read as it stood on the date of the prediction.</li>
+        <li>Built-in evaluations hold out the latest period, as it would be in real use.</li>
+      </ul>
+      <p>These rules are applied by the model itself, not by a pipeline that someone has to get right for every question.</p>
+      <h2>What it does not fix</h2>
+      <p>A model can only respect the dates it is given. A field that is itself filled in after the outcome, such as a collections status, has to be marked so that it is not read. Dates have to be correct. And the question has to be defined honestly: an outcome window that is too short for the business will be predicted accurately and still be of little use.</p>
+    </article>
+    </div>
+  </section>
+
+  <section class="tight" id="references">
+    <div class="wrap">
+      <div class="refs">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">Kaufman, S., Rosset, S., Perlich, C. and Stitelman, O. <em>Leakage in data mining: Formulation, detection, and avoidance.</em> ACM Transactions on Knowledge Discovery from Data 6(4), 2012. <a href="https://doi.org/10.1145/2382577.2382579">doi.org/10.1145/2382577.2382579</a></li>
+          <li id="ref-2">Kapoor, S. and Narayanan, A. <em>Leakage and the reproducibility crisis in machine-learning-based science.</em> Patterns 4(9), 2023. <a href="https://arxiv.org/abs/2207.07048">arxiv.org/abs/2207.07048</a></li>
+          <li id="ref-3">Rubachev, I., Kartashev, N., Gorishniy, Y. and Babenko, A. <em>TabReD: Analyzing Pitfalls and Filling the Gaps in Tabular Deep Learning Benchmarks.</em> ICLR, 2025. <a href="https://arxiv.org/abs/2406.19380">arxiv.org/abs/2406.19380</a></li>
+          <li id="ref-4">Tashman, L. J. <em>Out-of-sample tests of forecasting accuracy: an analysis and review.</em> International Journal of Forecasting 16(4), 437&ndash;450, 2000. <a href="https://doi.org/10.1016/S0169-2070(00)00065-0">doi.org/10.1016/S0169-2070(00)00065-0</a></li>
+          <li id="ref-5">Hyndman, R. J. and Athanasopoulos, G. <em>Forecasting: Principles and Practice</em>, 3rd edition, section 5.10, Time series cross-validation. OTexts, 2021. <a href="https://otexts.com/fpp3/tscv.html">otexts.com/fpp3/tscv.html</a></li>
+          <li id="ref-6">Bergmeir, C. and Ben&iacute;tez, J. M. <em>On the use of cross-validation for time series predictor evaluation.</em> Information Sciences 191, 192&ndash;213, 2012. <a href="https://doi.org/10.1016/j.ins.2011.12.028">doi.org/10.1016/j.ins.2011.12.028</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="more">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Structured FM</p>
+          <h2 class="sec-title">Read next</h2>
+        </div>
+        <a class="btn line" href="../../structured-fm/">Classic ML, LLMs and tabSutra compared</a>
+      </div>
+      <div class="learn three">
+        <a class="card article" href="../../structured-fm/why-llms-fail-on-tabular-data/">
+          <span class="kind">Explainer</span>
+          <h3>Why language models fall short on tables</h3>
+          <p>How LLMs read numbers, why they lose track of rows at scale, and why their probabilities cannot be trusted for decisions.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/foundation-model-vs-ml-pipeline/">
+          <span class="kind">Explainer</span>
+          <h3>One pretrained model compared with one pipeline per problem</h3>
+          <p>What a classic machine learning project costs, step by step, and which steps a pretrained model removes.</p>
+          <span class="arrow">Read</span>
+        </a>
+<a class="card article" href="../../structured-fm/one-model-for-structured-data/">
+          <span class="kind">Explainer</span>
+          <h3>Time series, tables, sequences and databases in one model</h3>
+          <p>Why the same model can forecast demand, score a borrower and read a database of orders.</p>
+          <span class="arrow">Read</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">See it on your own data</h2>
+      <p>API access is open to teams on request. The case studies show how tabSutra handles problems in each industry.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="../../case-studies/">Read the case studies</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

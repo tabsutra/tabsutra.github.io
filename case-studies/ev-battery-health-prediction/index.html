@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV battery health and remaining life prediction | tabSutra</title>
+<meta name="description" content="How EV fleets, battery makers and EV lenders predict battery health, remaining life and downtime today, and how tabSutra reads full charge and discharge histories, including new battery types with few cells.">
+<link rel="canonical" href="https://tabsutra.com/case-studies/ev-battery-health-prediction/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="EV battery health and remaining life prediction">
+<meta property="og:description" content="How EV fleets, battery makers and EV lenders predict battery health, remaining life and downtime today, and how tabSutra reads full charge and discharge histories, including new battery types with few cells.">
+<meta property="og:url" content="https://tabsutra.com/case-studies/ev-battery-health-prediction/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/case-studies/ev-battery-health-prediction/#page",
+      "url": "https://tabsutra.com/case-studies/ev-battery-health-prediction/",
+      "name": "EV battery health and remaining life prediction",
+      "description": "How EV fleets, battery makers and EV lenders predict battery health, remaining life and downtime today, and how tabSutra reads full charge and discharge histories, including new battery types with few cells.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Case studies",
+          "item": "https://tabsutra.com/case-studies/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "EV fleets",
+          "item": "https://tabsutra.com/case-studies/ev-battery-health-prediction/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do we need full voltage curves?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Summary readings per cycle are enough to start. Fuller data, such as readings within each cycle, gives the model more to read."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How early can it predict battery life?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It predicts from whatever is known at the time. The range is wider early and narrows as cycles add up. Public benchmarks test prediction from the first 100 cycles."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it handle a mix of vehicles and chemistries?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Batteries of different types are read together. Chemistry, supplier and vehicle model are columns like any other."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a lender use it without detailed battery data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. A lender can start with the data it receives, such as monthly mileage and service reports. The model uses what is there. More detailed battery data gives tighter ranges."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is our data handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/" aria-current="page">Case studies</a></li>
+        <li><a href="../../structured-fm/">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../case-studies/">Case studies</a> / EV fleets</nav>
+    <p class="eyebrow">Case study · Electric vehicles</p>
+    <h1>Battery health and downtime for EV fleets</h1>
+    <p class="lede">An electric fleet operator, a battery maker or an EV lender needs to know how fast each battery is wearing out. The battery management system records the data to answer this, cycle after cycle. This page shows how battery health is predicted today, and how tabSutra reads the full histories.</p>
+    <div class="facts">
+      <div><b>Industry</b><span>EV fleets, battery makers, EV lenders and insurers</span></div>
+      <div><b>Question</b><span>When will a battery fall to 80% health? Which vehicles will be off the road next month?</span></div>
+      <div><b>Data</b><span>Charge and discharge cycles, temperature, charging, faults, trips</span></div>
+      <div><b>Output</b><span>Remaining life with a range, and a probability of downtime, for each battery and vehicle</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>The business problem</h2>
+      <div>
+        <p>A battery's capacity falls with use. Once it drops to about 80% of its original capacity, it is usually treated as at the end of its first life.</p>
+        <p>How fast this happens differs from battery to battery. It depends on chemistry, temperature, how fast the battery is charged, how deep each discharge goes, and how the vehicle is driven.</p>
+        <p>Fleet operators need the answer to plan battery swaps and keep vehicles on the road. Battery makers need it to set warranties. Lenders and insurers need it to price loans and policies against the value of the vehicle.</p>
+        <h3>What makes it hard</h3>
+        <ul>
+          <li><strong>The data is large.</strong> A battery management system records voltage, current and temperature many times a second while the vehicle runs and charges. A vehicle goes through hundreds of cycles a year.</li>
+          <li><strong>The answer comes late.</strong> A battery takes years to wear out. A useful prediction has to come early, from the first months of use.</li>
+          <li><strong>Wear is not a straight line.</strong> Capacity often falls slowly at first and then faster. The turn is hard to see in summary numbers.</li>
+          <li><strong>New battery types arrive with little data.</strong> A new chemistry or a new supplier comes with a few test cells and a few months of use.</li>
+          <li><strong>Usage differs by vehicle.</strong> Delivery vans, taxis and e-scooters wear their batteries in different ways.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>The data a fleet usually has</h2>
+      <div>
+        <p>Most of it comes from the battery management system and the fleet's telematics.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Data</th><th scope="col">Example</th><th scope="col">When it is known</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Cycle records</th><td data-label="Example">Voltage, current and capacity through each charge and discharge</td><td data-label="When it is known">Every cycle</td></tr>
+              <tr><th scope="row">Temperature</th><td data-label="Example">Cell and pack temperature</td><td data-label="When it is known">Every cycle</td></tr>
+              <tr><th scope="row">Charging</th><td data-label="Example">Charger type, charging speed, start and end charge level</td><td data-label="When it is known">Every charge</td></tr>
+              <tr><th scope="row">Faults</th><td data-label="Example">Fault codes and alerts from the battery management system</td><td data-label="When it is known">When they happen</td></tr>
+              <tr><th scope="row">Trips</th><td data-label="Example">Distance, speed, load, outside temperature</td><td data-label="When it is known">Every trip</td></tr>
+              <tr><th scope="row">Battery and vehicle details</th><td data-label="Example">Chemistry, capacity, supplier, vehicle model, age</td><td data-label="When it is known">Fixed</td></tr>
+              <tr><th scope="row">Health checks</th><td data-label="Example">Measured capacity at service</td><td data-label="When it is known">At each service</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>How it is solved today</h2>
+      <div>
+        <p>Battery health is usually modelled by specialists, one chemistry at a time.</p>
+        <ol class="steps">
+          <li>The raw readings are cut down to a few numbers per cycle, such as discharge capacity, internal resistance and average temperature.</li>
+          <li>Features are designed from these by battery specialists. A well-known example is the change in the discharge curve between cycle 10 and cycle 100. Each new chemistry needs its own work.</li>
+          <li>A regression model, or an empirical wear curve, is fitted on batteries that have already reached the end of their life.</li>
+          <li>Fleet downtime is predicted by a separate model, often from fault counts per month.</li>
+          <li class="again">A new battery type is modelled once enough of its cells have worn out, which takes months or years.</li>
+        </ol>
+        <h3>Where it falls short</h3>
+        <ul>
+          <li>Most of the recorded data is never used. A full voltage curve becomes one or two numbers.</li>
+          <li>Features that work for one chemistry often fail on another.</li>
+          <li>A new battery type has too few worn-out cells to train on.</li>
+          <li>Monthly fault counts miss the order of events, such as a temperature alert that keeps coming back before a failure.</li>
+          <li>Health, downtime and residual value are each a separate project.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How tabSutra solves it</p>
+        <h2 class="sec-title">Every cycle is read, not summarised</h2>
+        <p class="intro">You send the cycle records of each battery, with its details and the vehicle's trips. You name what to predict, such as the cycle at which health falls to 80%, or whether the vehicle will be off the road in the next 30 days.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Cycle history</h3>
+          <table><thead><tr><th>Battery</th><th>Cycle</th><th>Capacity</th><th>Temp.</th><th>Fast charge</th></tr></thead><tbody><tr><td>P-0412</td><td>1</td><td>50.1 Ah</td><td>28 °C</td><td>no</td></tr><tr><td>P-0412</td><td>120</td><td>48.7 Ah</td><td>31 °C</td><td>yes</td></tr><tr><td>P-0412</td><td>240</td><td>47.2 Ah</td><td>33 °C</td><td>yes</td></tr><tr><td>P-0977</td><td>240</td><td>49.0 Ah</td><td>27 °C</td><td>no</td></tr><tr><td>P-1180 <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td>60</td><td>63.8 Ah</td><td>27 °C</td><td>no</td></tr></tbody></table>
+          <p class="cap">One row per battery and cycle. Readings within each cycle can be added as columns.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Reads each battery's cycles as a history, in order</li>
+            <li>Reads many batteries together, so a battery borrows from those like it</li>
+            <li>Uses only what was known at each cycle</li>
+            <li>Brings what it learned in pretraining to a new battery type</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Predicted life</h3>
+          <table><thead><tr><th>Battery</th><th>Cycles to 80%</th><th>80% range</th></tr></thead><tbody><tr><td>P-0412</td><td>610</td><td>540 to 690</td></tr><tr><td>P-0977</td><td>880</td><td>790 to 960</td></tr><tr><td>P-1180 <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td class="hl">1,150</td><td class="hl">930 to 1,380</td></tr></tbody></table>
+          <p class="cap">A new battery type gets a wider range, which narrows as its cycles add up.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="full-history">
+    <div class="wrap prose">
+      <h2>Reading the full history</h2>
+      <div>
+        <p>A classic model sees a battery through a few numbers per cycle. tabSutra reads the cycles in order, so it sees how the readings change from one cycle to the next, and how fast that change is speeding up.</p>
+        <div class="card chart-card">
+          <svg viewBox="0 0 640 300" role="img" aria-label="Capacity against cycle number for four batteries"><rect x="50.0" y="20" width="48" height="220" fill="#8FD5CC" fill-opacity=".25"/><text x="74" y="34" font-size="11" fill="#11615F" text-anchor="middle">first 100</text><text x="74" y="47" font-size="11" fill="#11615F" text-anchor="middle">cycles</text><line x1="50" y1="29" x2="630" y2="29" stroke="#DCE7E5"/><text x="42" y="33" font-size="11" fill="#86A09F" text-anchor="end">100%</text><line x1="50" y1="73" x2="630" y2="73" stroke="#DCE7E5"/><text x="42" y="77" font-size="11" fill="#86A09F" text-anchor="end">95%</text><line x1="50" y1="117" x2="630" y2="117" stroke="#DCE7E5"/><text x="42" y="121" font-size="11" fill="#86A09F" text-anchor="end">90%</text><line x1="50" y1="161" x2="630" y2="161" stroke="#DCE7E5"/><text x="42" y="165" font-size="11" fill="#86A09F" text-anchor="end">85%</text><line x1="50" y1="205" x2="630" y2="205" stroke="#DCE7E5"/><text x="42" y="209" font-size="11" fill="#86A09F" text-anchor="end">80%</text><line x1="50" y1="205" x2="630" y2="205" stroke="#B8730A" stroke-dasharray="6 5"/><text x="630" y="199" font-size="11" fill="#B8730A" text-anchor="end">end of first life: 80%</text><polyline points="50.0,28.8 54.8,29.5 59.7,30.1 64.5,30.8 69.3,31.4 74.2,32.1 79.0,32.8 83.8,33.4 88.7,34.1 93.5,34.7 98.3,35.4 103.2,36.1 108.0,36.7 112.8,37.4 117.7,38.0 122.5,38.7 127.3,39.4 132.2,40.0 137.0,40.7 141.8,41.3 146.7,42.0 151.5,42.7 156.3,43.3 161.2,44.0 166.0,44.6 170.8,45.3 175.7,46.0 180.5,46.6 185.3,47.3 190.2,47.9 195.0,48.6 199.8,49.3 204.7,49.9 209.5,50.6 214.3,51.2 219.2,51.9 224.0,52.6 228.8,53.2 233.7,53.9 238.5,54.5 243.3,55.2 248.2,55.9 253.0,56.5 257.8,57.2 262.7,57.9 267.5,58.8 272.3,59.9 277.2,61.1 282.0,62.5 286.8,64.0 291.7,65.7 296.5,67.5 301.3,69.5 306.2,71.7 311.0,74.0 315.8,76.5 320.7,79.1 325.5,81.9 330.3,84.9 335.2,88.0 340.0,91.3 344.8,94.7 349.7,98.3 354.5,102.1 359.3,106.0 364.2,110.0 369.0,114.3 373.8,118.6 378.7,123.2 383.5,127.9 388.3,132.7 393.2,137.8 398.0,142.9 402.8,148.3 407.7,153.8 412.5,159.4 417.3,165.2 422.2,171.2 427.0,177.3 431.8,183.6 436.7,190.0 441.5,196.6 446.3,203.4 451.2,210.3 456.0,217.4 460.8,224.6" fill="none" stroke="#11615F" stroke-width="2.4"/><polyline points="50.0,28.8 54.8,29.5 59.7,30.1 64.5,30.8 69.3,31.4 74.2,32.1 79.0,32.8 83.8,33.4 88.7,34.1 93.5,34.7 98.3,35.4 103.2,36.1 108.0,36.7 112.8,37.4 117.7,38.0 122.5,38.7 127.3,39.4 132.2,40.0 137.0,40.7 141.8,41.3 146.7,42.0 151.5,42.7 156.3,43.3 161.2,44.0 166.0,44.6 170.8,45.3 175.7,46.0 180.5,46.6 185.3,47.3 190.2,47.9 195.0,48.6 199.8,49.3 204.7,49.9 209.5,50.6 214.3,51.2 219.2,51.9 224.0,52.6 228.8,53.2 233.7,53.9 238.5,54.5 243.3,55.2 248.2,55.9 253.0,56.5 257.8,57.2 262.7,57.8 267.5,58.5 272.3,59.2 277.2,59.8 282.0,60.5 286.8,61.1 291.7,61.8 296.5,62.5 301.3,63.1 306.2,63.8 311.0,64.4 315.8,65.1 320.7,65.8 325.5,66.4 330.3,67.1 335.2,67.7 340.0,68.5 344.8,69.4 349.7,70.4 354.5,71.6 359.3,73.0 364.2,74.6 369.0,76.2 373.8,78.1 378.7,80.1 383.5,82.3 388.3,84.6 393.2,87.1 398.0,89.7 402.8,92.5 407.7,95.5 412.5,98.6 417.3,101.8 422.2,105.3 427.0,108.9 431.8,112.6 436.7,116.5 441.5,120.6 446.3,124.8 451.2,129.2 456.0,133.7 460.8,138.4 465.7,143.3 470.5,148.3 475.3,153.5 480.2,158.8 485.0,164.3 489.8,170.0 494.7,175.8 499.5,181.7 504.3,187.9 509.2,194.1 514.0,200.6 518.8,207.2 523.7,213.9 528.5,220.9 533.3,227.9" fill="none" stroke="#1C8A85" stroke-width="2.4"/><polyline points="50.0,28.8 54.8,29.5 59.7,30.1 64.5,30.8 69.3,31.4 74.2,32.1 79.0,32.8 83.8,33.4 88.7,34.1 93.5,34.7 98.3,35.4 103.2,36.1 108.0,36.7 112.8,37.4 117.7,38.0 122.5,38.7 127.3,39.4 132.2,40.0 137.0,40.7 141.8,41.3 146.7,42.0 151.5,42.7 156.3,43.3 161.2,44.0 166.0,44.6 170.8,45.3 175.7,46.0 180.5,46.6 185.3,47.3 190.2,47.9 195.0,48.6 199.8,49.3 204.7,49.9 209.5,50.6 214.3,51.2 219.2,51.9 224.0,52.6 228.8,53.2 233.7,53.9 238.5,54.5 243.3,55.2 248.2,55.9 253.0,56.5 257.8,57.2 262.7,57.8 267.5,58.5 272.3,59.2 277.2,59.8 282.0,60.5 286.8,61.1 291.7,61.8 296.5,62.5 301.3,63.1 306.2,63.8 311.0,64.4 315.8,65.1 320.7,65.8 325.5,66.4 330.3,67.1 335.2,67.7 340.0,68.4 344.8,69.1 349.7,69.7 354.5,70.4 359.3,71.0 364.2,71.7 369.0,72.4 373.8,73.0 378.7,73.7 383.5,74.3 388.3,75.0 393.2,75.7 398.0,76.3 402.8,77.0 407.7,77.6 412.5,78.3 417.3,79.0 422.2,79.7 427.0,80.6 431.8,81.7 436.7,82.9 441.5,84.2 446.3,85.8 451.2,87.5 456.0,89.3 460.8,91.3 465.7,93.5 470.5,95.8 475.3,98.3 480.2,100.9 485.0,103.7 489.8,106.7 494.7,109.8 499.5,113.1 504.3,116.5 509.2,120.1 514.0,123.8 518.8,127.7 523.7,131.8 528.5,136.0 533.3,140.4 538.2,145.0 543.0,149.7 547.8,154.5 552.7,159.5 557.5,164.7 562.3,170.0 567.2,175.5 572.0,181.2 576.8,187.0 581.7,193.0 586.5,199.1 591.3,205.4 596.2,211.8 601.0,218.4 605.8,225.2" fill="none" stroke="#4F9C97" stroke-width="2.4"/><polyline points="50.0,28.8 54.8,29.5 59.7,30.1 64.5,30.8 69.3,31.4 74.2,32.1 79.0,32.8 83.8,33.4 88.7,34.1 93.5,34.7 98.3,35.4 103.2,36.1 108.0,36.7 112.8,37.4 117.7,38.0 122.5,38.7 127.3,39.4 132.2,40.0 137.0,40.7 141.8,41.3 146.7,42.0 151.5,42.7 156.3,43.3 161.2,44.0 166.0,44.6 170.8,45.3 175.7,46.0 180.5,46.6 185.3,47.3 190.2,47.9 195.0,48.6 199.8,49.3 204.7,49.9 209.5,50.6 214.3,51.2 219.2,51.9 224.0,52.6 228.8,53.2 233.7,53.9 238.5,54.5 243.3,55.2 248.2,55.9 253.0,56.5 257.8,57.2 262.7,57.8 267.5,58.5 272.3,59.2 277.2,59.8 282.0,60.5 286.8,61.1 291.7,61.8 296.5,62.5 301.3,63.1 306.2,63.8 311.0,64.4 315.8,65.1 320.7,65.8 325.5,66.4 330.3,67.1 335.2,67.7 340.0,68.4 344.8,69.1 349.7,69.7 354.5,70.4 359.3,71.0 364.2,71.7 369.0,72.4 373.8,73.0 378.7,73.7 383.5,74.3 388.3,75.0 393.2,75.7 398.0,76.3 402.8,77.0 407.7,77.6 412.5,78.3 417.3,79.0 422.2,79.6 427.0,80.3 431.8,80.9 436.7,81.6 441.5,82.3 446.3,82.9 451.2,83.6 456.0,84.2 460.8,84.9 465.7,85.6 470.5,86.2 475.3,86.9 480.2,87.5 485.0,88.2 489.8,88.9 494.7,89.5 499.5,90.2 504.3,90.9 509.2,91.8 514.0,92.9 518.8,94.1 523.7,95.5 528.5,97.0 533.3,98.7 538.2,100.5 543.0,102.5 547.8,104.7 552.7,107.0 557.5,109.5 562.3,112.1 567.2,114.9 572.0,117.9 576.8,121.0 581.7,124.3 586.5,127.7 591.3,131.3 596.2,135.1 601.0,139.0 605.8,143.0 610.7,147.3 615.5,151.6 620.3,156.2 625.2,160.9 630.0,165.7" fill="none" stroke="#8FD5CC" stroke-width="2.4"/><text x="50" y="258" font-size="11" fill="#86A09F" text-anchor="middle">0</text><text x="147" y="258" font-size="11" fill="#86A09F" text-anchor="middle">200</text><text x="243" y="258" font-size="11" fill="#86A09F" text-anchor="middle">400</text><text x="340" y="258" font-size="11" fill="#86A09F" text-anchor="middle">600</text><text x="437" y="258" font-size="11" fill="#86A09F" text-anchor="middle">800</text><text x="533" y="258" font-size="11" fill="#86A09F" text-anchor="middle">1000</text><text x="630" y="258" font-size="11" fill="#86A09F" text-anchor="middle">1200</text><text x="340" y="276" font-size="12" fill="#86A09F" text-anchor="middle">cycle</text></svg>
+        </div>
+        <p style="margin-top:12px;font-size:14.5px;color:var(--faint)">Capacity over cycles for four batteries of one type. In the first 100 cycles they look almost the same, yet their lives differ by hundreds of cycles. The signs of this sit in the detail of each cycle, not in the capacity alone.</p>
+        <p>Faults and alerts are read with their timing. An alert that appears once is treated differently from one that comes back every few days.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="new-types">
+    <div class="wrap prose">
+      <h2>New battery types with few cells</h2>
+      <div>
+        <p>A new chemistry or a new supplier comes with a few test cells. A model trained only on those cells has almost nothing to learn from.</p>
+        <p>tabSutra reads the new cells together with the batteries you already know well. It uses what is common across battery types, such as how heat and fast charging speed up wear. It then adjusts to the new type from its first cells.</p>
+        <p>The same holds for a vehicle model that is new to the fleet, or a new kind of route.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>From battery health to downtime and value</h2>
+      <div>
+        <p>Battery health is one question. The same model, on the same data, also predicts whether a vehicle will be off the road in the next 30 days, and what the battery's health will be at the end of a loan or lease.</p>
+        <p>For lenders and insurers, the predicted health at the end of the term feeds the residual value of the vehicle, which sets the loan or lease terms.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="public-data">
+    <div class="wrap prose">
+      <h2>Public data with the same shape</h2>
+      <div>
+        <p>These public datasets have the same shape as the problem. They are listed so that the approach can be checked on open data.</p>
+        <div class="card compare-card">
+          <table class="compare two plain pub">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Source</th><th scope="col">What it tests</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">BatteryLife</th><td data-label="Source">KDD 2025 benchmark</td><td data-label="What it tests">990 batteries from 16 datasets. Life is predicted from the first 100 cycles or fewer</td></tr>
+              <tr><th scope="row">BatteryLife: sodium-ion and zinc-ion cells</th><td data-label="Source">KDD 2025 benchmark</td><td data-label="What it tests">New chemistries with few cells, predicted with lithium-ion cells as context</td></tr>
+              <tr><th scope="row">BatteryLife: CALB industrial cells</th><td data-label="Source">KDD 2025 benchmark</td><td data-label="What it tests">Large-capacity cells from industrial tests</td></tr>
+              <tr><th scope="row">MATR (Severson et al.)</th><td data-label="Source">Toyota Research Institute, MIT and Stanford</td><td data-label="What it tests">124 fast-charged cells. The standard test of early life prediction</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The fair test for a new battery type is to hold its cells out, give tabSutra only a few of them as context together with the other types, and predict the rest.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Side by side</p>
+        <h2 class="sec-title">Hand-built battery features compared with tabSutra</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col"></th><th scope="col">Hand-built features and a regression</th><th scope="col">tabSutra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Data used</th><td data-label="Hand-built features and a regression">A few numbers per cycle</td><td data-label="tabSutra" class="us">Every cycle, in order</td></tr>
+              <tr><th scope="row">Features</th><td data-label="Hand-built features and a regression">Designed by specialists for each chemistry</td><td data-label="tabSutra" class="us">None</td></tr>
+              <tr><th scope="row">Early prediction</th><td data-label="Hand-built features and a regression">From fixed features at a fixed cycle</td><td data-label="tabSutra" class="us">From whatever cycles are known so far</td></tr>
+              <tr><th scope="row">New battery type</th><td data-label="Hand-built features and a regression">Wait until enough cells wear out</td><td data-label="tabSutra" class="us">Predicted from its first cells, with known types as context</td></tr>
+              <tr><th scope="row">Faults and alerts</th><td data-label="Hand-built features and a regression">Monthly counts</td><td data-label="tabSutra" class="us">Read with their timing</td></tr>
+              <tr><th scope="row">Health, downtime and residual value</th><td data-label="Hand-built features and a regression">Separate models</td><td data-label="tabSutra" class="us">One model</td></tr>
+              <tr><th scope="row">Uncertainty</th><td data-label="Hand-built features and a regression">Often a single number</td><td data-label="tabSutra" class="us">A range for every prediction</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Benefits</p>
+        <h2 class="sec-title">What the business gets</h2>
+      </div>
+      <div class="fits">
+        <div class="card"><h3>Early warning</h3><p>Batteries that will wear out early are flagged in their first months of use.</p></div>
+        <div class="card"><h3>New battery types from the first cells</h3><p>A new chemistry or supplier gets predictions before its cells wear out.</p></div>
+        <div class="card"><h3>Fewer vehicles off the road</h3><p>Downtime is predicted per vehicle, so battery swaps and service can be planned.</p></div>
+        <div class="card"><h3>Warranties and prices set on data</h3><p>Battery makers, lenders and insurers price against the predicted health of each battery.</p></div>
+        <div class="card"><h3>All of the data used</h3><p>Full cycle histories are read, not cut down to a few numbers.</p></div>
+        <div class="card"><h3>Reasons for each prediction</h3><p>Each prediction shows which readings or events moved it.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="faq">
+    <div class="wrap prose">
+      <h2>Questions</h2>
+      <div>
+        <div class="faq">
+        <details class="card"><summary>Do we need full voltage curves?</summary><p>No. Summary readings per cycle are enough to start. Fuller data, such as readings within each cycle, gives the model more to read.</p></details>
+        <details class="card"><summary>How early can it predict battery life?</summary><p>It predicts from whatever is known at the time. The range is wider early and narrows as cycles add up. Public benchmarks test prediction from the first 100 cycles.</p></details>
+        <details class="card"><summary>Can it handle a mix of vehicles and chemistries?</summary><p>Yes. Batteries of different types are read together. Chemistry, supplier and vehicle model are columns like any other.</p></details>
+        <details class="card"><summary>Can a lender use it without detailed battery data?</summary><p>Yes. A lender can start with the data it receives, such as monthly mileage and service reports. The model uses what is there. More detailed battery data gives tighter ranges.</p></details>
+        <details class="card"><summary>How is our data handled?</summary><p>Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="related">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Related</p>
+          <h2 class="sec-title">Other case studies</h2>
+        </div>
+        <a class="btn line" href="../../case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case" href="../../case-studies/predictive-maintenance/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3V10l5 3V6h3v14z"/><path d="M17 20V3h3v17"/><path d="M2 20h20"/></svg></span>
+            <span class="tag">Manufacturing</span>
+          </div>
+          <h3>Failure prediction for equipment</h3>
+          <p>Machines report sensor readings, alarms and maintenance logs at uneven intervals.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Fixed thresholds on single sensors, or a separate model for each machine type.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Sensors, alarms and maintenance history are read together to predict the time to failure, with a range.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/credit-scoring/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span>
+            <span class="tag">Lending</span>
+          </div>
+          <h3>Credit scoring for thin files and new portfolios</h3>
+          <p>A new product or market starts with a few hundred loans. Many applicants have little credit history.</p>
+          <dl>
+            <div><dt>Today</dt><dd>A scorecard needs thousands of past loans. Payment histories are flattened into summary features.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">A new portfolio is scored from its first loans. Each account's payments are read as a sequence.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/energy-load-forecasting/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h6L10 22l8.5-12H12.5z"/></svg></span>
+            <span class="tag">Energy and utilities</span>
+          </div>
+          <h3>Load and generation forecasting</h3>
+          <p>Grid operators and generators forecast demand and output at intervals from minutes to days.</p>
+          <dl>
+            <div><dt>Today</dt><dd>A separate model for each site and horizon, retrained as weather patterns change.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">One model covers every site and horizon, with weather forecasts as inputs.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Predict battery health from your fleet data</h2>
+      <p>API access is open to teams on request. The documentation has a worked example for battery health and downtime.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com/use-cases/ev-fleets">Read the EV fleet guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

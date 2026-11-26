@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predictive maintenance: equipment failure prediction from sensors, alarms and logs | tabSutra</title>
+<meta name="description" content="How manufacturers predict equipment failure today with thresholds and windowed features, and how tabSutra reads sensor readings, alarms, maintenance logs and failures together, at the times they happened.">
+<link rel="canonical" href="https://tabsutra.com/case-studies/predictive-maintenance/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Predictive maintenance: equipment failure prediction from sensors, alarms and logs">
+<meta property="og:description" content="How manufacturers predict equipment failure today with thresholds and windowed features, and how tabSutra reads sensor readings, alarms, maintenance logs and failures together, at the times they happened.">
+<meta property="og:url" content="https://tabsutra.com/case-studies/predictive-maintenance/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/case-studies/predictive-maintenance/#page",
+      "url": "https://tabsutra.com/case-studies/predictive-maintenance/",
+      "name": "Predictive maintenance: equipment failure prediction from sensors, alarms and logs",
+      "description": "How manufacturers predict equipment failure today with thresholds and windowed features, and how tabSutra reads sensor readings, alarms, maintenance logs and failures together, at the times they happened.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Case studies",
+          "item": "https://tabsutra.com/case-studies/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Manufacturing",
+          "item": "https://tabsutra.com/case-studies/predictive-maintenance/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much failure history do we need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no fixed minimum per machine. Machines of a kind are read together, so a few failures across the fleet are used for all of them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it read high-frequency sensor data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Readings can be sent at their own rate. Very fast signals, such as vibration spectra, are usually summarised per minute or per hour first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it use technicians' notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. They are sent as a text column next to the maintenance record they belong to."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is our data handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/" aria-current="page">Case studies</a></li>
+        <li><a href="../../structured-fm/">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../case-studies/">Case studies</a> / Manufacturing</nav>
+    <p class="eyebrow">Case study · Manufacturing</p>
+    <h1>Failure prediction for equipment</h1>
+    <p class="lede">A machine that fails without warning stops a line, delays deliveries and often damages other parts. The signs are often in the data: in sensor readings, alarms and maintenance logs. This page shows how failures are predicted today, and how tabSutra reads these records together.</p>
+    <div class="facts">
+      <div><b>Industry</b><span>Manufacturing, process plants, heavy vehicles and utilities</span></div>
+      <div><b>Question</b><span>Will this machine fail in the next 7 or 30 days? How long until it fails?</span></div>
+      <div><b>Data</b><span>Sensor readings, alarms and error codes, maintenance logs, failures, machine details</span></div>
+      <div><b>Output</b><span>A probability of failure and a time to failure with a range, for each machine</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>The business problem</h2>
+      <div>
+        <p>Unplanned downtime stops production and often causes more damage than the first fault. Maintenance on a fixed schedule replaces parts that still had life left.</p>
+        <p>Predictive maintenance aims between the two: service a machine shortly before it would fail.</p>
+        <h3>What makes it hard</h3>
+        <ul>
+          <li><strong>Failures are rare.</strong> A machine may fail once or twice a year. Most of the data shows machines working normally.</li>
+          <li><strong>Records arrive at uneven times.</strong> Sensors report every second or every minute. Alarms come when they come. Maintenance is logged by hand, sometimes days later.</li>
+          <li><strong>The data sits in several tables.</strong> Readings, alarms, maintenance work and failures are kept in different systems, keyed by machine and time.</li>
+          <li><strong>Machines differ.</strong> Models, ages, loads and operating conditions differ from machine to machine.</li>
+          <li><strong>New machines have no failures yet.</strong> A machine type new to the plant has no failure history of its own.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>The data a plant usually has</h2>
+      <div>
+        <p>It comes from the control system, the historian and the maintenance management system.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Data</th><th scope="col">Example</th><th scope="col">When it is known</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Sensor readings</th><td data-label="Example">Temperature, pressure, vibration, speed, current</td><td data-label="When it is known">Every second to every hour</td></tr>
+              <tr><th scope="row">Alarms and error codes</th><td data-label="Example">Codes raised by the controller</td><td data-label="When it is known">When they happen</td></tr>
+              <tr><th scope="row">Maintenance logs</th><td data-label="Example">Parts replaced, work done, technicians' notes</td><td data-label="When it is known">When the work is logged</td></tr>
+              <tr><th scope="row">Failures</th><td data-label="Example">Date and type of each failure</td><td data-label="When it is known">When they happen</td></tr>
+              <tr><th scope="row">Machine details</th><td data-label="Example">Model, age, location, operating hours</td><td data-label="When it is known">Fixed, with hours updated</td></tr>
+              <tr><th scope="row">Operating conditions</th><td data-label="Example">Load, product being run, shift</td><td data-label="When it is known">Per run or shift</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>How it is solved today</h2>
+      <div>
+        <p>Most plants start with thresholds, and some add a machine learning model built on fixed time windows.</p>
+        <ol class="steps">
+          <li>Fixed thresholds are set on single sensors, such as a vibration level that raises an alert.</li>
+          <li>For a model, readings are cut into fixed windows, such as the last 24 hours, and summarised into averages, maxima and trends.</li>
+          <li>Alarms are counted per window, and the days since the last maintenance are added.</li>
+          <li>A classifier is trained to predict a failure in the next 7 or 30 days, often one for each machine type.</li>
+          <li class="again">When machines, sensors or operating patterns change, the thresholds are re-tuned and the models retrained.</li>
+        </ol>
+        <h3>Where it falls short</h3>
+        <ul>
+          <li>A threshold on one sensor misses failures that show up as small changes across several sensors.</li>
+          <li>Fixed windows cut events apart. An alarm just before a window's edge is counted in one window, and its effect shows in the next.</li>
+          <li>The order of events is lost. An alarm followed by a repair is not the same as a repair followed by an alarm.</li>
+          <li>Technicians' notes are rarely used.</li>
+          <li>A new machine type has no failures to train on.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How tabSutra solves it</p>
+        <h2 class="sec-title">Readings, alarms and logs read together</h2>
+        <p class="intro">You send the readings, alarms, maintenance work and failures as they are, keyed by machine and time. You name what to predict, such as a failure in the next 7 days, and the date to stand at.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Machine records</h3>
+          <table><thead><tr><th>Machine</th><th>Time</th><th>Record</th><th>Value</th></tr></thead><tbody><tr><td>M-14</td><td>30 Nov 09:00</td><td>Vibration</td><td>4.1 mm/s</td></tr><tr><td>M-14</td><td>30 Nov 11:12</td><td>Alarm</td><td>E-27</td></tr><tr><td>M-14</td><td>30 Nov 16:40</td><td>Maintenance</td><td>Bearing greased</td></tr><tr><td>M-14</td><td>1 Dec 09:00</td><td>Vibration</td><td>5.6 mm/s</td></tr></tbody></table>
+          <p class="cap">Readings, alarms and maintenance, at the times they happened.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Reads each machine's records in time order, whatever the spacing</li>
+            <li>Follows the keys between readings, alarms, maintenance and failures</li>
+            <li>Uses only what was known at each prediction time</li>
+            <li>Compares each machine with others of its kind</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Risk as of 1 December</h3>
+          <table><thead><tr><th>Machine</th><th>Fail in 7 days</th><th>Time to failure</th></tr></thead><tbody><tr><td>M-14</td><td>0.31</td><td>9 days (4 to 21)</td></tr><tr><td>M-08</td><td>0.06</td><td>74 days (38 to 120)</td></tr><tr><td>M-22 <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td class="hl">0.04</td><td class="hl">96 days (52 to 160)</td></tr></tbody></table>
+          <p class="cap">A probability, and a time to failure with a range, for each machine.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="events">
+    <div class="wrap prose">
+      <h2>Events at uneven times</h2>
+      <div>
+        <p>Sensor readings arrive on a clock. Alarms and maintenance do not. A classic model has to cut everything into fixed windows first.</p>
+        <div class="card chart-card">
+          <svg viewBox="0 0 640 250" role="img" aria-label="Sensor readings, alarms and maintenance of one machine over three days, with fixed daily windows"><line x1="290" y1="18" x2="290" y2="200" stroke="#B8730A" stroke-dasharray="5 4"/><line x1="460" y1="18" x2="460" y2="200" stroke="#B8730A" stroke-dasharray="5 4"/><text x="296" y="16" font-size="11" fill="#B8730A">window edge</text><line x1="120" y1="50" x2="630" y2="50" stroke="#DCE7E5"/><text x="0" y="54" font-size="12" font-weight="700" fill="#0D2426">Sensor</text><line x1="120" y1="110" x2="630" y2="110" stroke="#DCE7E5"/><text x="0" y="114" font-size="12" font-weight="700" fill="#0D2426">Alarms</text><line x1="120" y1="170" x2="630" y2="170" stroke="#DCE7E5"/><text x="0" y="174" font-size="12" font-weight="700" fill="#0D2426">Maintenance</text><circle cx="120.0" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="141.2" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="162.5" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="183.8" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="205.0" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="226.2" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="247.5" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="268.8" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="290.0" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="311.2" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="332.5" cy="50" r="4.0" fill="#11615F" fill-opacity="0.42"/><circle cx="353.8" cy="50" r="4.2" fill="#11615F" fill-opacity="0.45"/><circle cx="375.0" cy="50" r="4.3" fill="#11615F" fill-opacity="0.48"/><circle cx="396.2" cy="50" r="4.5" fill="#11615F" fill-opacity="0.51"/><circle cx="417.5" cy="50" r="4.6" fill="#11615F" fill-opacity="0.53"/><circle cx="438.8" cy="50" r="4.8" fill="#11615F" fill-opacity="0.56"/><circle cx="460.0" cy="50" r="4.9" fill="#11615F" fill-opacity="0.59"/><circle cx="481.2" cy="50" r="5.1" fill="#11615F" fill-opacity="0.62"/><circle cx="502.5" cy="50" r="5.3" fill="#11615F" fill-opacity="0.65"/><circle cx="523.8" cy="50" r="5.4" fill="#11615F" fill-opacity="0.67"/><circle cx="545.0" cy="50" r="5.6" fill="#11615F" fill-opacity="0.70"/><circle cx="566.2" cy="50" r="5.7" fill="#11615F" fill-opacity="0.73"/><circle cx="587.5" cy="50" r="5.9" fill="#11615F" fill-opacity="0.76"/><circle cx="608.8" cy="50" r="6.0" fill="#11615F" fill-opacity="0.78"/><circle cx="630.0" cy="50" r="6.2" fill="#11615F" fill-opacity="0.81"/><path d="M183.8 100 l7 13 h-14 z" fill="#F4A41E"/><text x="183.8" y="132" font-size="10" fill="#B8730A" text-anchor="middle">E-12</text><path d="M285.0 100 l7 13 h-14 z" fill="#F4A41E"/><text x="285.0" y="132" font-size="10" fill="#B8730A" text-anchor="middle">E-27</text><path d="M294.2 100 l7 13 h-14 z" fill="#F4A41E"/><text x="294.2" y="132" font-size="10" fill="#B8730A" text-anchor="middle">E-27</text><path d="M509.6 100 l7 13 h-14 z" fill="#F4A41E"/><text x="509.6" y="132" font-size="10" fill="#B8730A" text-anchor="middle">E-27</text><path d="M587.5 100 l7 13 h-14 z" fill="#F4A41E"/><text x="587.5" y="132" font-size="10" fill="#B8730A" text-anchor="middle">E-31</text><rect x="396.3" y="163" width="14" height="14" fill="#1C8A85"/><text x="403.3" y="194" font-size="10" fill="#11615F" text-anchor="middle">bearing greased</text><text x="205" y="232" font-size="11" fill="#86A09F" text-anchor="middle">Day 1</text><text x="375" y="232" font-size="11" fill="#86A09F" text-anchor="middle">Day 2</text><text x="545" y="232" font-size="11" fill="#86A09F" text-anchor="middle">Day 3</text></svg>
+        </div>
+        <p style="margin-top:12px;font-size:14.5px;color:var(--faint)">One machine over three days. Vibration rises slowly. Alarm E-27 fires just before and just after the first window edge, so a daily window splits it in two. The bearing is greased between the alarms and the rise in vibration.</p>
+        <p>tabSutra reads each record at the time it happened, in order. Nothing is cut at a window's edge, and the order of alarms, repairs and readings is kept.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>Several tables, one machine</h2>
+      <div>
+        <p>Readings, alarms, maintenance and failures come from different systems. tabSutra reads them as separate tables joined by machine and time. They are not first flattened into one row per machine and day.</p>
+        <p>Technicians' notes are read as text, next to the work they describe.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>Rare failures and new machines</h2>
+      <div>
+        <p>With one or two failures a year, each machine on its own has too few failures to learn from. tabSutra reads many machines together, so failures on one machine inform the others of its kind.</p>
+        <p>A new machine type is compared with similar machines from its first week of data.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="public-data">
+    <div class="wrap prose">
+      <h2>Public data with the same shape</h2>
+      <div>
+        <p>These public datasets have the same shape as the problem. They are listed so that the approach can be checked on open data.</p>
+        <div class="card compare-card">
+          <table class="compare two plain pub">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Source</th><th scope="col">What it tests</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">APS Failure at Scania Trucks</th><td data-label="Source">TabArena</td><td data-label="What it tests">Failures of the air pressure system in trucks. Failures are rare, about one in sixty</td></tr>
+              <tr><th scope="row">C-MAPSS turbofan engines</th><td data-label="Source">NASA</td><td data-label="What it tests">Remaining life of engines, from many sensor readings per cycle</td></tr>
+              <tr><th scope="row">Azure Predictive Maintenance</th><td data-label="Source">Microsoft, on Kaggle</td><td data-label="What it tests">Telemetry, error, maintenance, failure and machine tables for 100 machines</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>C-MAPSS tests remaining-life prediction from sequences. The Azure data tests reading several tables at once, with events at uneven times.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Side by side</p>
+        <h2 class="sec-title">Thresholds and windowed features compared with tabSutra</h2>
+      </div>
+        <div class="card compare-card">
+          <table class="compare two">
+            <thead><tr><th scope="col"></th><th scope="col">Thresholds and windowed features</th><th scope="col">tabSutra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Signals used</th><td data-label="Thresholds and windowed features">Single sensors, or summaries per fixed window</td><td data-label="tabSutra" class="us">Every reading, alarm and log, at its own time</td></tr>
+              <tr><th scope="row">Order of events</th><td data-label="Thresholds and windowed features">Lost inside a window</td><td data-label="tabSutra" class="us">Kept</td></tr>
+              <tr><th scope="row">Alarms and maintenance</th><td data-label="Thresholds and windowed features">Counts per window</td><td data-label="tabSutra" class="us">Read with their timing</td></tr>
+              <tr><th scope="row">Technicians' notes</th><td data-label="Thresholds and windowed features">Rarely used</td><td data-label="tabSutra" class="us">Read as text</td></tr>
+              <tr><th scope="row">Machine types</th><td data-label="Thresholds and windowed features">A model per type</td><td data-label="tabSutra" class="us">One model, with machine details as columns</td></tr>
+              <tr><th scope="row">New machines</th><td data-label="Thresholds and windowed features">No failures to train on</td><td data-label="tabSutra" class="us">Compared with similar machines</td></tr>
+              <tr><th scope="row">Output</th><td data-label="Thresholds and windowed features">An alert, or yes and no</td><td data-label="tabSutra" class="us">A probability, and a time to failure with a range</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+  </section>
+  <section class="tight" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Benefits</p>
+        <h2 class="sec-title">What the business gets</h2>
+      </div>
+      <div class="fits">
+        <div class="card"><h3>Fewer unplanned stops</h3><p>Machines likely to fail soon are flagged before they stop the line.</p></div>
+        <div class="card"><h3>Service when it is needed</h3><p>Maintenance is planned from each machine's predicted time to failure, not a fixed calendar.</p></div>
+        <div class="card"><h3>Spare parts planned</h3><p>Ranges on time to failure show which parts will be needed, and when.</p></div>
+        <div class="card"><h3>New machines covered</h3><p>A machine type new to the plant gets predictions from similar machines.</p></div>
+        <div class="card"><h3>All the records used</h3><p>Readings, alarms, logs and notes are read together, at their own times.</p></div>
+        <div class="card"><h3>Reasons for each alert</h3><p>Each prediction shows which readings or events moved it.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="faq">
+    <div class="wrap prose">
+      <h2>Questions</h2>
+      <div>
+        <div class="faq">
+        <details class="card"><summary>How much failure history do we need?</summary><p>There is no fixed minimum per machine. Machines of a kind are read together, so a few failures across the fleet are used for all of them.</p></details>
+        <details class="card"><summary>Can it read high-frequency sensor data?</summary><p>Readings can be sent at their own rate. Very fast signals, such as vibration spectra, are usually summarised per minute or per hour first.</p></details>
+        <details class="card"><summary>Can it use technicians' notes?</summary><p>Yes. They are sent as a text column next to the maintenance record they belong to.</p></details>
+        <details class="card"><summary>How is our data handled?</summary><p>Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tight" id="related">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Related</p>
+          <h2 class="sec-title">Other case studies</h2>
+        </div>
+        <a class="btn line" href="../../case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case" href="../../case-studies/ev-battery-health-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M19.5 10.5h2v3h-2"/><path d="M11.5 8.8 9 12.2h3.2l-1.7 3"/></svg></span>
+            <span class="tag">Electric vehicle fleets</span>
+          </div>
+          <h3>Battery health and downtime for EV fleets</h3>
+          <p>Battery management systems log voltage, temperature, charge cycles and faults for every vehicle, many times a day.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Readings are cut down to monthly averages, and much of the signal is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Full reading histories are read across the fleet to predict battery health, downtime and residual value.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/energy-load-forecasting/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h6L10 22l8.5-12H12.5z"/></svg></span>
+            <span class="tag">Energy and utilities</span>
+          </div>
+          <h3>Load and generation forecasting</h3>
+          <p>Grid operators and generators forecast demand and output at intervals from minutes to days.</p>
+          <dl>
+            <div><dt>Today</dt><dd>A separate model for each site and horizon, retrained as weather patterns change.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">One model covers every site and horizon, with weather forecasts as inputs.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/retail-demand-forecasting/">
+          <div class="body">
+            <div class="top">
+              <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></span>
+              <span class="tag">Retail and grocery</span>
+            </div>
+            <h3>Demand forecasting for every SKU in every store</h3>
+            <p>A grocery chain plans orders for tens of thousands of SKUs across hundreds of stores, every week. Most of these series are short, sparse or new.</p>
+            <dl>
+              <div><dt>Today</dt><dd>One model per category, or one boosted-tree model with hundreds of hand-built lag, promotion and calendar features. New SKUs are planned by hand.</dd></div>
+              <div><dt>With tabSutra</dt><dd class="us">Sales, prices, promotions and product details go in as they are. One model forecasts every SKU and store, with a range, including new launches.</dd></div>
+            </dl>
+            <span class="arrow">Read the case study</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Predict failures from the data you already keep</h2>
+      <p>API access is open to teams on request. The documentation explains how to send records with a history.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com/guides/sequences">Read the guide to sequences</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

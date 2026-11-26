@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured FM: foundation models for tabular data | tabSutra</title>
+<meta name="description" content="How a foundation model for structured data differs from classic machine learning and from language models: setup work, data size, sequences and databases, outputs, time and consistency.">
+<link rel="canonical" href="https://tabsutra.com/structured-fm/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="Structured FM: foundation models for tabular data">
+<meta property="og:description" content="Classic machine learning, language models and a foundation model for tables, compared row by row.">
+<meta property="og:url" content="https://tabsutra.com/structured-fm/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/structured-fm/#page",
+      "url": "https://tabsutra.com/structured-fm/",
+      "name": "Structured FM: foundation models for tabular data",
+      "description": "Classic machine learning, language models and a foundation model for tables, compared.",
+      "isPartOf": { "@id": "https://tabsutra.com/#website" },
+      "publisher": { "@id": "https://tabsutra.com/#org" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tabsutra.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Structured FM", "item": "https://tabsutra.com/structured-fm/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../model/">Model</a></li>
+        <li><a href="../case-studies/">Case studies</a></li>
+        <li><a href="../structured-fm/" aria-current="page">Structured FM</a></li>
+        <li><a href="../deployment/">Deployment</a></li>
+        <li><a href="../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / Structured FM</nav>
+    <p class="eyebrow">Structured FM</p>
+    <h1>Foundation models for structured data</h1>
+    <p class="lede">Most business data sits in tables: sales, payments, sensor readings and orders. There are three ways to predict from it today. You can build a classic machine learning model for each question. You can ask a language model. Or you can use a foundation model built for tables. This page compares the three.</p>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>What a structured-data foundation model is</h2>
+      <div>
+        <p>A foundation model is pretrained once, on a very large amount of data. It is then used for many tasks without being built again for each one.</p>
+        <p>Language models are foundation models for text. A structured-data foundation model applies the same idea to tables.</p>
+        <p>It is pretrained on a very large number of tables. From them it learns how columns relate to each other, how values move over time, and how the rows of one customer or machine depend on each other.</p>
+        <p>On your data, it reads the rows that already have answers as context. It then predicts the rows that do not. <strong>No model is trained for your task.</strong> This way of working is called in-context learning.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Compared</p>
+        <h2 class="sec-title">Classic ML, language models and tabSutra</h2>
+        <p class="intro">The same prediction problem, handled three ways.</p>
+      </div>
+      <div class="card compare-card">
+        <table class="compare three">
+          <thead><tr><th scope="col"></th><th scope="col">Classic ML model</th><th scope="col">Language model</th><th scope="col">tabSutra</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Pretrained on</th><td data-label="Classic ML model">Nothing. It learns only from your data, for one question.</td><td data-label="Language model">Text from the web, books and code.</td><td class="us" data-label="tabSutra">A very large number of tables, before it sees yours.</td></tr>
+            <tr><th scope="row">Work before the first prediction</th><td data-label="Classic ML model">Join and clean the data, build features, train, tune and validate. Usually weeks to months.</td><td data-label="Language model">Write the data into a prompt.</td><td class="us" data-label="tabSutra">Send the tables and name the column to predict.</td></tr>
+            <tr><th scope="row">Reads numbers as</th><td data-label="Classic ML model">Quantities.</td><td data-label="Language model">Pieces of text. 1,240 is split into tokens that carry no sense of size.</td><td class="us" data-label="tabSutra">Quantities, on any scale.</td></tr>
+            <tr><th scope="row">Size of data</th><td data-label="Classic ML model">Any size, but it needs enough labelled rows to learn from.</td><td data-label="Language model">A few hundred rows fit in a prompt.</td><td class="us" data-label="tabSutra">From a few rows to tens of thousands of rows.</td></tr>
+            <tr><th scope="row">New products and short histories</th><td data-label="Classic ML model">Little to learn from, so these are usually planned by hand.</td><td data-label="Language model">Guesses from names and descriptions.</td><td class="us" data-label="tabSutra">Borrows from similar products, stores or customers.</td></tr>
+            <tr><th scope="row">Sequences and databases</th><td data-label="Classic ML model">Flattened by hand into summary features.</td><td data-label="Language model">Must be pasted in as text.</td><td class="us" data-label="tabSutra">Read as they are, with their dates and keys.</td></tr>
+            <tr><th scope="row">What it returns</th><td data-label="Classic ML model">A number or a class. Ranges and calibrated probabilities need extra work.</td><td data-label="Language model">Text that reads like an answer.</td><td class="us" data-label="tabSutra">Forecasts with ranges, probabilities, values with ranges, and recommendations.</td></tr>
+            <tr><th scope="row">Same data twice</th><td data-label="Classic ML model">The same answer, once the model is trained.</td><td data-label="Language model">Can give a different answer.</td><td class="us" data-label="tabSutra">Always the same answer.</td></tr>
+            <tr><th scope="row">Columns reordered or renamed</th><td data-label="Classic ML model">The pipeline breaks or must be rebuilt.</td><td data-label="Language model">The answer can change.</td><td class="us" data-label="tabSutra">The answer does not change.</td></tr>
+            <tr><th scope="row">Time and leakage</th><td data-label="Classic ML model">Safe only if the team builds every feature with care.</td><td data-label="Language model">Nothing stops it from using the future.</td><td class="us" data-label="tabSutra">Uses only what was known at each point in time.</td></tr>
+            <tr><th scope="row">A new question</th><td data-label="Classic ML model">A new project.</td><td data-label="Language model">A new prompt, with the same limits.</td><td class="us" data-label="tabSutra">A new call to the same model.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="when">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Where each one fits</p>
+        <h2 class="sec-title">When each one makes sense</h2>
+      </div>
+      <div class="fits">
+        <div class="card">
+          <h3>Classic ML model</h3>
+          <p>A good fit when one question matters a great deal, the data is large and stable, and a team is available to build and maintain the model.</p>
+          <p>On a large, clean table, a well-tuned boosted-tree model is hard to beat on accuracy alone.</p>
+        </div>
+        <div class="card">
+          <h3>Language model</h3>
+          <p>A good fit for finding the right data, writing the query, and explaining a result in words.</p>
+          <p>It should not produce the prediction itself.</p>
+        </div>
+        <div class="card us">
+          <h3>tabSutra</h3>
+          <p>A good fit when there are many questions and no team for each one, and when data is small, new, or comes as sequences and databases.</p>
+          <p>It is a strong choice when the order of the data carries meaning, such as months of payments or the cycles of a battery. Summing that order up into features loses the signal.</p>
+          <p>It is also the choice when the same data must always give the same answer.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="articles">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Read more</p>
+        <h2 class="sec-title">Articles</h2>
+      </div>
+      <div class="learn">
+        <a class="card article" href="../structured-fm/why-llms-fail-on-tabular-data/">
+          <span class="kind">Explainer</span>
+          <h3>Why language models fall short on tables</h3>
+          <p>How LLMs read numbers, why they lose track of rows at scale, and why their probabilities cannot be trusted for decisions.</p>
+          <span class="arrow">Read</span>
+        </a>
+        <a class="card article" href="../structured-fm/foundation-model-vs-ml-pipeline/">
+          <span class="kind">Explainer</span>
+          <h3>One pretrained model compared with one pipeline per problem</h3>
+          <p>What a classic machine learning project costs, step by step, and which steps a pretrained model removes.</p>
+          <span class="arrow">Read</span>
+        </a>
+        <a class="card article" href="../structured-fm/one-model-for-structured-data/">
+          <span class="kind">Explainer</span>
+          <h3>Time series, tables, sequences and databases in one model</h3>
+          <p>Why the same model can forecast demand, score a borrower and read a database of orders.</p>
+          <span class="arrow">Read</span>
+        </a>
+        <a class="card article" href="../structured-fm/data-leakage-and-backtesting/">
+          <span class="kind">Explainer</span>
+          <h3>Keeping the future out of the past</h3>
+          <p>How leakage makes back-tests look better than real use, and how tabSutra uses only what was known at each point in time.</p>
+          <span class="arrow">Read</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Try tabSutra on your own data</h2>
+      <p>API access is open to teams on request. The documentation covers every endpoint, with sample data for each use case.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com">Read the docs</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../model/">Model</a></li>
+        <li><a href="../deployment/">Deployment</a></li>
+        <li><a href="../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../structured-fm/">Three ways compared</a></li>
+        <li><a href="../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

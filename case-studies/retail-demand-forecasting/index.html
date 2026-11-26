@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKU and store level demand forecasting for retail and grocery | tabSutra</title>
+<meta name="description" content="How retailers forecast demand for every SKU in every store today, and how tabSutra forecasts it from sales, prices and promotions as they are, including new products and slow movers.">
+<link rel="canonical" href="https://tabsutra.com/case-studies/retail-demand-forecasting/">
+<meta name="theme-color" content="#061F21">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tabSutra">
+<meta property="og:title" content="SKU and store level demand forecasting for retail and grocery">
+<meta property="og:description" content="How retailers forecast demand for every SKU in every store today, and how tabSutra forecasts it from sales, prices and promotions as they are, including new products and slow movers.">
+<meta property="og:url" content="https://tabsutra.com/case-studies/retail-demand-forecasting/">
+<meta property="og:image" content="https://tabsutra.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://tabsutra.com/case-studies/retail-demand-forecasting/#page",
+      "url": "https://tabsutra.com/case-studies/retail-demand-forecasting/",
+      "name": "SKU and store level demand forecasting for retail and grocery",
+      "description": "How retailers forecast demand for every SKU in every store today, and how tabSutra forecasts it from sales, prices and promotions as they are, including new products and slow movers.",
+      "isPartOf": {
+        "@id": "https://tabsutra.com/#website"
+      },
+      "publisher": {
+        "@id": "https://tabsutra.com/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://tabsutra.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Case studies",
+          "item": "https://tabsutra.com/case-studies/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Retail and grocery",
+          "item": "https://tabsutra.com/case-studies/retail-demand-forecasting/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much sales history does tabSutra need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no minimum per product. A product with a long history is forecast mainly from its own sales. A product with a few weeks, or none, draws more on similar products. A year or more of history for most of the range helps the model read seasonal patterns."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do we need to train tabSutra on our data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The model is pretrained. It reads your history as context in each call. When you have a long history across many stores, it can also be fine-tuned on your data for higher accuracy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it forecast weekly totals, or by distribution centre?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Send the data at the level you plan at, such as SKU by week or SKU by distribution centre. Forecast a total as a series of its own, so that its range is correct."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do we check it before we rely on it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run it on past weeks as if they were the future, and compare it with your current method on the same weeks. The check reports the error of the forecast and how often the actual sales fell inside each range."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is our data handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="tabSutra home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      tabSutra
+    </a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../case-studies/" aria-current="page">Case studies</a></li>
+        <li><a href="../../structured-fm/">Structured FM</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../company/">Company</a></li>
+        <li><a class="ext" href="https://docs.tabsutra.com">Docs</a></li>
+      </ul>
+      <a class="btn primary small" href="../../deployment/#access">Request access</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../case-studies/">Case studies</a> / Retail and grocery</nav>
+    <p class="eyebrow">Case study · Retail and grocery</p>
+    <h1>Demand forecasting for every SKU in every store</h1>
+    <p class="lede">A grocery chain has to decide each week how much of every product to order for every store. This page shows how that forecast is built today with classic machine learning, and how tabSutra builds it from the sales data as it is.</p>
+    <div class="facts">
+      <div><b>Industry</b><span>Grocery, supermarkets, convenience stores and consumer goods</span></div>
+      <div><b>Question</b><span>Units sold per SKU, per store, per day or week</span></div>
+      <div><b>Data</b><span>Sales, prices, promotions, holidays, stock-outs, product and store details</span></div>
+      <div><b>Output</b><span>A forecast with a range for every SKU and store, for every step ahead</span></div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section>
+    <div class="wrap prose">
+      <h2>The business problem</h2>
+      <div>
+        <p>Take a grocery chain with 300 stores and 25,000 products. Not every store stocks every product, but the chain still has several million SKU and store pairs to plan.</p>
+        <p>Every week it decides how much of each product to order from suppliers. It decides how much to send to each store. It also decides how much stock to set aside for promotions.</p>
+        <p>Each of these decisions rests on a demand forecast. If the forecast is too low, shelves run empty and sales are lost. If it is too high, fresh food is thrown away and cash is tied up in stock.</p>
+        <h3>What makes it hard</h3>
+        <ul>
+          <li><strong>Most series are sparse.</strong> A large share of SKU and store pairs sell only a few units a week, with many days of zero sales.</li>
+          <li><strong>The range keeps changing.</strong> New products arrive every week and others are dropped. A new product has no sales history.</li>
+          <li><strong>Promotions and price changes move demand sharply.</strong> A promotion can double the sales of one product and cut the sales of its neighbours on the shelf.</li>
+          <li><strong>Stock-outs hide real demand.</strong> A day with no stock shows zero sales, even when customers wanted the product.</li>
+          <li><strong>Holidays and local events shift demand</strong> differently in different stores.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>The data a retailer usually has</h2>
+      <div>
+        <p>Most chains already hold everything the forecast needs. It sits in the point-of-sale system, the price and promotion calendar, and the product and store master data.</p>
+        <div class="card compare-card">
+          <table class="compare two plain">
+            <thead><tr><th scope="col">Data</th><th scope="col">Example</th><th scope="col">When it is known</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Sales</th><td data-label="Example">Units sold per SKU, store and day</td><td data-label="When it is known">Past only</td></tr>
+              <tr><th scope="row">Prices and promotions</th><td data-label="Example">Shelf price, discount, promotion type</td><td data-label="When it is known">Planned in advance</td></tr>
+              <tr><th scope="row">Calendar</th><td data-label="Example">Public holidays, school holidays, paydays</td><td data-label="When it is known">Known in advance</td></tr>
+              <tr><th scope="row">Stock-outs</th><td data-label="Example">Days when the shelf was empty</td><td data-label="When it is known">Past only</td></tr>
+              <tr><th scope="row">Product details</th><td data-label="Example">Category, brand, pack size, product description</td><td data-label="When it is known">Fixed for the product</td></tr>
+              <tr><th scope="row">Store details</th><td data-label="Example">Format, floor area, region</td><td data-label="When it is known">Fixed for the store</td></tr>
+              <tr><th scope="row">Weather</th><td data-label="Example">Forecast temperature and rain</td><td data-label="When it is known">Known a few days ahead</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>How it is solved today</h2>
+      <div>
+        <p>The usual approach is a classic machine learning pipeline. It is built by a data science team and takes several months to get into production.</p>
+        <ol class="steps">
+          <li>The sales are laid out on a full SKU, store and day grid. Missing days are filled with zeros, and stock-out days are marked.</li>
+          <li>Features are built by hand. Typical ones are sales 7, 14 and 28 days ago, rolling averages, promotion depth, price against the regular price, and days to the next holiday. A mature pipeline has a few hundred of them.</li>
+          <li>A gradient-boosted tree model, such as LightGBM, is trained for each category or region. Some chains use per-series methods instead, such as exponential smoothing, with Croston's method for slow movers.</li>
+          <li>The model gives one number per SKU and store. Safety stock comes from a separate rule or a second set of models.</li>
+          <li>New products get the forecast of a similar product picked by hand, or a category average.</li>
+          <li class="again">The models are retrained every week or month. When the range, the promotion types or the store formats change, the features are reworked.</li>
+        </ol>
+        <h3>Where it falls short</h3>
+        <ul>
+          <li>The first forecast takes weeks of feature work. A new category or a new market repeats much of it.</li>
+          <li>Lag features of a new product are empty, so the model has nothing to work with.</li>
+          <li>Product and store ids enter the model as codes. A new id has no learned value.</li>
+          <li>Point forecasts do not say how much stock is needed to cover a bad week. Ranges built afterwards are often too narrow.</li>
+          <li>Every category model is one more thing to monitor, retrain and fix.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">How tabSutra solves it</p>
+        <h2 class="sec-title">The sales table goes in as it is</h2>
+        <p class="intro">You send one row per SKU, store and day, with the columns you already have. You add rows for the days to forecast, with the prices and promotions planned for them. You name the column to predict, the columns that identify a series, the date column and the horizon.</p>
+      </div>
+      <div class="flow">
+        <div class="card box">
+          <h3>Your sales table</h3>
+          <table>
+            <thead><tr><th>SKU</th><th>Store</th><th>Date</th><th>Units</th><th>Price</th><th>Promo</th></tr></thead>
+            <tbody>
+              <tr><td>Whole milk 1 L</td><td>214</td><td>Nov 24</td><td>182</td><td>1.19</td><td>0</td></tr>
+              <tr><td>Whole milk 1 L</td><td>214</td><td>Nov 25</td><td>167</td><td>1.19</td><td>0</td></tr>
+              <tr><td>Olive oil 500 ml</td><td>214</td><td>Nov 25</td><td>0</td><td>6.49</td><td>0</td></tr>
+              <tr><td>Oat granola 400 g</td><td>214</td><td>Nov 25</td><td>9</td><td>3.99</td><td>1</td></tr>
+              <tr><td>Whole milk 1 L</td><td>214</td><td>Dec 1</td><td>?</td><td>1.09</td><td>1</td></tr>
+            </tbody>
+          </table>
+          <p class="cap">Past rows have units. Future rows carry the planned price and promotion.</p>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box engine">
+          <h3>tabSutra</h3>
+          <ul>
+            <li>Reads all the series of a store or region together</li>
+            <li>Represents each product and store by an embedding, not an id</li>
+            <li>Uses only what was known before each forecast date</li>
+            <li>Treats stock-out days as missing demand, not as zero demand</li>
+          </ul>
+        </div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="card box">
+          <h3>Forecast for next week</h3>
+          <table>
+            <thead><tr><th>SKU</th><th>Median</th><th>80%</th><th>95%</th></tr></thead>
+            <tbody>
+              <tr><td>Whole milk 1 L</td><td>1,240</td><td>1,330</td><td>1,410</td></tr>
+              <tr><td>Olive oil 500 ml</td><td>11</td><td>16</td><td>21</td></tr>
+              <tr><td>Green tea, 100 bags</td><td>260</td><td>295</td><td>330</td></tr>
+              <tr><td>Oat granola 400 g <span class="pill new" style="color:var(--marigold-deep)">New</span></td><td class="hl">180</td><td class="hl">225</td><td class="hl">270</td></tr>
+            </tbody>
+          </table>
+          <p class="cap">Store 214, units. A forecast comes for every step ahead, not only the total.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>What happens inside</h2>
+      <div>
+        <p>tabSutra is pretrained once on a very large number of tables and time series. It does not need to be trained on your data. It reads your history as context and forecasts from it.</p>
+        <h3>All series are read together</h3>
+        <p>The series of one store or one region are read in a single call. A product with a short or noisy history draws on products that behave like it. A store draws on stores like it.</p>
+        <h3>New products and new stores</h3>
+        <p>Each product and store is represented by an embedding. The embedding is computed from the product's own data, such as its category, pack size, price, description and first weeks of sales. It is not tied to an id. So a product launched last week already has an embedding, and its forecast draws on the products closest to it.</p>
+        <h3>Promotions and prices</h3>
+        <p>Planned prices and promotions are sent with the future rows. The model reads how past promotions moved sales for this product and for similar ones. No promotion features have to be designed.</p>
+        <h3>Stock-outs</h3>
+        <p>When stock-out days are marked, the model reads them as days with unknown demand. A run of empty shelves does not pull the forecast down.</p>
+        <h3>A range for every forecast</h3>
+        <p>Every SKU, store and day gets a full predicted distribution. You can read any quantile from it: the median, the 80% level, the 95% level, or any other.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="wrap prose">
+      <h2>From a forecast to an order</h2>
+      <div>
+        <p>A single number is not enough to set a stock level. The right level depends on the cost of running out against the cost of holding stock. With a full distribution, you pick the quantile that matches that trade-off for each product.</p>
+        <ul>
+          <li><strong>Fast-moving staples</strong>, where a lost sale is costly: order up to a high quantile of demand over the lead time, such as the 95% level.</li>
+          <li><strong>Fresh and perishable products</strong>, where unsold stock is thrown away: order closer to the median.</li>
+          <li><strong>Slow movers</strong>: the median is often zero, which does not mean no stock is needed. The 90% level tells you how many units cover nine weeks in ten.</li>
+        </ul>
+        <div class="card chart-card">
+          <svg viewBox="0 0 640 220" role="img" aria-label="Weekly sales of a slow-moving product, with the median and 90% level of the forecast">
+            <g stroke="#DCE7E5"><line x1="40" y1="180" x2="630" y2="180"/><line x1="40" y1="130" x2="630" y2="130"/><line x1="40" y1="80" x2="630" y2="80"/><line x1="40" y1="30" x2="630" y2="30"/></g>
+            <g font-size="11" fill="#86A09F"><text x="30" y="184" text-anchor="end">0</text><text x="30" y="134" text-anchor="end">1</text><text x="30" y="84" text-anchor="end">2</text><text x="30" y="34" text-anchor="end">3</text></g>
+            <g fill="#11615F" fill-opacity=".75">
+              <rect x="52" y="130" width="18" height="50"/><rect x="124" y="80" width="18" height="100"/>
+              <rect x="196" y="130" width="18" height="50"/><rect x="268" y="130" width="18" height="50"/><rect x="292" y="30" width="18" height="150"/>
+              <rect x="364" y="130" width="18" height="50"/>
+            </g>
+            <line x1="430" y1="12" x2="430" y2="196" stroke="#86A09F" stroke-dasharray="3 5"/>
+            <text x="436" y="22" font-size="11" fill="#86A09F">forecast</text>
+            <rect x="440" y="80" width="190" height="100" fill="#F4A41E" fill-opacity=".16"/>
+            <line x1="440" y1="80" x2="630" y2="80" stroke="#B8730A" stroke-width="2" stroke-dasharray="6 5"/>
+            <line x1="440" y1="179" x2="630" y2="179" stroke="#B8730A" stroke-width="2.5"/>
+            <text x="626" y="72" font-size="12" fill="#B8730A" text-anchor="end">90% level: 2 units</text>
+            <text x="626" y="172" font-size="12" fill="#B8730A" text-anchor="end">median: 0</text>
+            <text x="235" y="210" font-size="12" fill="#86A09F" text-anchor="middle">past 16 weeks</text>
+          </svg>
+        </div>
+        <p style="margin-top:12px;font-size:14.5px;color:var(--faint)">A slow mover that sells in about one week in three. The median forecast is zero. The 90% level says that two units on the shelf cover nine weeks in ten.</p>
+        <p>The demand over a lead time of several days is a total. Its mean is the sum of the daily means, but its quantiles are not the sums of the daily quantiles. When orders are set on a weekly total, the weekly total is forecast as a series of its own.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="public-data">
+    <div class="wrap prose">
+      <h2>Public data with the same shape</h2>
+      <div>
+        <p>These public datasets have the same shape as the problem. They are listed so that the approach can be checked on open data.</p>
+        <div class="card compare-card">
+          <table class="compare two plain pub">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Source</th><th scope="col">What it tests</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">M5</th><td data-label="Source">fev-bench</td><td data-label="What it tests">30,490 Walmart product and store series, with prices and events known ahead</td></tr>
+              <tr><th scope="row">Favorita store sales</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Grocery sales by product family and store, with promotions</td></tr>
+              <tr><th scope="row">Rossmann</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Daily sales of 1,115 drugstores, with promotions and store details</td></tr>
+              <tr><th scope="row">Walmart</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Weekly sales by store and department, with markdowns</td></tr>
+              <tr><th scope="row">Rohlik sales</th><td data-label="Source">fev-bench</td><td data-label="What it tests">Daily sales of an online grocer, with 13 known-ahead inputs</td></tr>
+              <tr><th scope="row">Hierarchical Sales</th><td data-label="Source">GIFT-Eval</td><td data-label="What it tests">Daily sales of products in a product hierarchy, from history alone</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>New launches can be tested by hiding the full history of a sample of M5 products and forecasting them as if they were new.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Side by side</p>
+        <h2 class="sec-title">Classic pipeline compared with tabSutra</h2>
+      </div>
+      <div class="card compare-card">
+        <table class="compare two">
+          <thead><tr><th scope="col"></th><th scope="col">Classic ML pipeline</th><th scope="col">tabSutra</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Time to the first forecast</th><td data-label="Classic ML pipeline">Weeks to months</td><td class="us" data-label="tabSutra">Hours</td></tr>
+            <tr><th scope="row">Features</th><td data-label="Classic ML pipeline">A few hundred, built and maintained by hand</td><td class="us" data-label="tabSutra">None. The columns go in as they are.</td></tr>
+            <tr><th scope="row">Models to maintain</th><td data-label="Classic ML pipeline">One per category or region</td><td class="us" data-label="tabSutra">One pretrained model for all of them</td></tr>
+            <tr><th scope="row">New products and new stores</th><td data-label="Classic ML pipeline">A similar product picked by hand, or a category average</td><td class="us" data-label="tabSutra">Forecast from day one, from the products and stores closest to it</td></tr>
+            <tr><th scope="row">Slow movers</th><td data-label="Classic ML pipeline">A separate method, or a flat average</td><td class="us" data-label="tabSutra">The same model, with upper quantiles to set stock</td></tr>
+            <tr><th scope="row">Ranges</th><td data-label="Classic ML pipeline">Built afterwards, often too narrow</td><td class="us" data-label="tabSutra">A full distribution for every SKU, store and day</td></tr>
+            <tr><th scope="row">Changes in the range or promotions</th><td data-label="Classic ML pipeline">Features reworked, models retrained</td><td class="us" data-label="tabSutra">New rows sent with the next call</td></tr>
+            <tr><th scope="row">Renamed columns or category codes</th><td data-label="Classic ML pipeline">The pipeline breaks</td><td class="us" data-label="tabSutra">The forecast does not change</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow dim">Benefits</p>
+        <h2 class="sec-title">What the business gets</h2>
+      </div>
+      <div class="fits six">
+        <div class="card"><h3>Forecasts in hours</h3><p>The first forecast does not wait for a feature pipeline. A new category or a new market is one more call.</p></div>
+        <div class="card"><h3>New launches planned from data</h3><p>A new product or a new store gets a forecast from day one, drawn from the products and stores it resembles.</p></div>
+        <div class="card"><h3>Stock set by the cost of running out</h3><p>Every forecast has a range. Each product's stock level can be set at the quantile that suits it.</p></div>
+        <div class="card"><h3>Slow movers covered</h3><p>Items that sell a few units a month get a usable forecast, read from the upper quantiles.</p></div>
+        <div class="card"><h3>One model to run</h3><p>There are no per-category models to retrain, monitor and fix. A model update reaches every category at once.</p></div>
+        <div class="card"><h3>Reasons for each forecast</h3><p>Each forecast shows which inputs moved it, such as a promotion, a price change or the recent trend. Planners can check it before they act.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="faq">
+    <div class="wrap prose">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details class="card"><summary>How much sales history does tabSutra need?</summary><p>There is no minimum per product. A product with a long history is forecast mainly from its own sales. A product with a few weeks, or none, draws more on similar products. A year or more of history for most of the range helps the model read seasonal patterns.</p></details>
+        <details class="card"><summary>Do we need to train tabSutra on our data?</summary><p>No. The model is pretrained. It reads your history as context in each call. When you have a long history across many stores, it can also be fine-tuned on your data for higher accuracy.</p></details>
+        <details class="card"><summary>Can it forecast weekly totals, or by distribution centre?</summary><p>Yes. Send the data at the level you plan at, such as SKU by week or SKU by distribution centre. Forecast a total as a series of its own, so that its range is correct.</p></details>
+        <details class="card"><summary>How do we check it before we rely on it?</summary><p>Run it on past weeks as if they were the future, and compare it with your current method on the same weeks. The check reports the error of the forecast and how often the actual sales fell inside each range.</p></details>
+        <details class="card"><summary>How is our data handled?</summary><p>Your rows are used only to answer your request. They are not used to train the model. A context you send is kept for a limited time, so that you can predict again without sending it, and you can delete it at any time.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="related">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div style="display:grid;gap:16px">
+          <p class="eyebrow dim">Related</p>
+          <h2 class="sec-title">Other case studies</h2>
+        </div>
+        <a class="btn line" href="../../case-studies/">All case studies</a>
+      </div>
+      <div class="cases">
+        <a class="card case" href="../../case-studies/ecommerce-customer-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9h4M7 12h7"/></svg></span>
+            <span class="tag">E-commerce</span>
+          </div>
+          <h3>Churn, spend and next purchase from an order database</h3>
+          <p>Customers, orders, products and reviews sit in separate tables, joined by keys.</p>
+          <dl>
+            <div><dt>Today</dt><dd>The tables are flattened into one row per customer. Which products were bought, and in what order, is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">The database is read as it is. Churn, spend and next purchases come from the same model.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/ev-battery-health-prediction/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M19.5 10.5h2v3h-2"/><path d="M11.5 8.8 9 12.2h3.2l-1.7 3"/></svg></span>
+            <span class="tag">Electric vehicle fleets</span>
+          </div>
+          <h3>Battery health and downtime for EV fleets</h3>
+          <p>Battery management systems log voltage, temperature, charge cycles and faults for every vehicle, many times a day.</p>
+          <dl>
+            <div><dt>Today</dt><dd>Readings are cut down to monthly averages, and much of the signal is lost.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">Full reading histories are read across the fleet to predict battery health, downtime and residual value.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+<a class="card case" href="../../case-studies/energy-load-forecasting/">
+          <div class="top">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h6L10 22l8.5-12H12.5z"/></svg></span>
+            <span class="tag">Energy and utilities</span>
+          </div>
+          <h3>Load and generation forecasting</h3>
+          <p>Grid operators and generators forecast demand and output at intervals from minutes to days.</p>
+          <dl>
+            <div><dt>Today</dt><dd>A separate model for each site and horizon, retrained as weather patterns change.</dd></div>
+            <div><dt>With tabSutra</dt><dd class="us">One model covers every site and horizon, with weather forecasts as inputs.</dd></div>
+          </dl>
+          <span class="arrow">Read the case study</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <h2 class="sec-title">Try tabSutra on your own sales data</h2>
+      <p>API access is open to teams on request. The documentation has a worked example for item and store demand.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="../../deployment/#access">Request access</a>
+        <a class="btn ghost" href="https://docs.tabsutra.com/use-cases/demand-forecasting">Read the demand forecasting guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mark" href="../../" aria-label="tabSutra home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 22 C 9 22, 10 10, 16 10 S 23 22, 29 22" fill="none" stroke="#8FD5CC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 16 C 9 16, 10 6, 16 6 S 23 16, 29 16" fill="none" stroke="#F4A41E" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 27 C 9 27, 10 18, 16 18 S 23 27, 29 27" fill="none" stroke="#8FD5CC" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        tabSutra
+      </a>
+      <p>One foundation model for time series, tables, sequences and databases.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="../../model/">Model</a></li>
+        <li><a href="../../deployment/">Deployment</a></li>
+        <li><a href="../../deployment/#access">Request access</a></li>
+        <li><a href="https://docs.tabsutra.com">Documentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="../../case-studies/retail-demand-forecasting/">Retail and grocery</a></li>
+        <li><a href="../../case-studies/ecommerce-customer-prediction/">E-commerce</a></li>
+        <li><a href="../../case-studies/ev-battery-health-prediction/">EV fleets</a></li>
+        <li><a href="../../case-studies/credit-scoring/">Credit scoring</a></li>
+        <li><a href="../../case-studies/collections-recovery-forecasting/">Collections</a></li>
+        <li><a href="../../case-studies/energy-load-forecasting/">Energy</a></li>
+        <li><a href="../../case-studies/predictive-maintenance/">Manufacturing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Structured FM</h2>
+      <ul>
+        <li><a href="../../structured-fm/">Three ways compared</a></li>
+        <li><a href="../../structured-fm/why-llms-fail-on-tabular-data/">LLMs and tables</a></li>
+        <li><a href="../../structured-fm/foundation-model-vs-ml-pipeline/">Model vs pipeline</a></li>
+        <li><a href="../../structured-fm/one-model-for-structured-data/">One model for all data</a></li>
+        <li><a href="../../structured-fm/data-leakage-and-backtesting/">Leakage and back-tests</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="../../company/">About</a></li>
+        <li><a href="https://github.com/tabsutra">GitHub</a></li>
+        <li><a href="https://huggingface.co/tabsutra">Hugging Face</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="wrap"><span>© 2026 tabSutra</span><span>tabsutra.com</span></div>
+  </div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>
