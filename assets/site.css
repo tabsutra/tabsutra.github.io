@@ -586,3 +586,61 @@ footer .mark svg { width: 24px; height: 24px; }
 .also { margin-top: 18px; color: var(--muted); font-size: 15.5px; }
 .also a { color: var(--indigo-700); font-weight: 600; text-decoration: none; }
 .also a:hover { text-decoration: underline; }
+
+/* home page, variant B: lighter, vision first */
+.hero.vb { padding: 176px 0 0; text-align: center; }
+.hero.vb .wrap { position: relative; }
+.hero.vb h1 { max-width: 17ch; margin: 0 auto; font-size: clamp(2.5rem, 6vw, 4.8rem); }
+.hero.vb .lede { margin: 28px auto 0; max-width: 60ch; }
+.hero.vb .cta-row { justify-content: center; }
+.vb-threads { display: block; width: 100%; height: clamp(110px, 16vw, 210px); margin-top: 72px; }
+.vb-head { max-width: 760px; }
+.vb-head.center { margin: 0 auto; text-align: center; }
+#future .vb-head { max-width: 1000px; }
+#future .vb-head p { max-width: 760px; }
+.vb-head .sec-title { margin-top: 0; }
+.vb-head p { margin-top: 18px; color: var(--muted); font-size: 1.08rem; }
+.band .vb-head p { color: rgba(255,255,255,.74); }
+.vb-two { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.vb-two .card { padding: clamp(28px, 3.5vw, 44px); }
+.vb-two .kind { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.vb-two h3 { margin-top: 10px; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 800; }
+.vb-two .for { margin-top: 6px; font-weight: 600; color: var(--muted); }
+.vb-two ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--muted); }
+.vb-two li { padding-left: 22px; position: relative; }
+.vb-two li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.vb-two .ours { background: var(--indigo-950); border-color: var(--indigo-950); color: #fff; }
+.vb-two .ours .kind { color: var(--marigold); }
+.vb-two .ours .for, .vb-two .ours ul { color: rgba(255,255,255,.76); }
+.vb-two .ours li::before { background: var(--marigold); }
+.vb-more { margin-top: 26px; }
+.vb-steps { margin: 56px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: s; }
+.vb-steps li { padding: 30px 30px 0 0; border-top: 1px solid rgba(255,255,255,.16); position: relative; }
+.vb-steps li::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--sky); }
+.vb-steps li.next::before { background: var(--marigold); box-shadow: 0 0 0 6px rgba(244,164,30,.18); }
+.vb-steps .when { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sky); }
+.vb-steps li.next .when { color: var(--marigold); }
+.vb-steps h3 { margin-top: 10px; font-size: 1.35rem; font-weight: 800; color: #fff; }
+.vb-steps p { margin-top: 12px; color: rgba(255,255,255,.72); }
+.vb-claim { margin-top: 56px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,.16); }
+.vb-claim p { font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 700; color: #fff; }
+.vb-uses { margin-top: 48px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.vb-uses a { display: flex; flex-direction: column; gap: 10px; padding: 24px; text-decoration: none; min-height: 168px; transition: border-color .15s, transform .15s; }
+.vb-uses a:hover { border-color: var(--indigo-500); transform: translateY(-2px); }
+.vb-uses .tag { font-size: 13px; font-weight: 700; color: var(--indigo-700); }
+.vb-uses .q { font-size: 1.08rem; font-weight: 600; line-height: 1.4; }
+.vb-uses .all { background: var(--indigo-100); border-color: var(--indigo-100); justify-content: flex-end; }
+.vb-uses .all .q { color: var(--indigo-700); }
+@media (max-width: 1020px) {
+  .vb-uses { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 860px) {
+  .hero.vb { padding-top: 140px; }
+  .vb-two, .vb-steps { grid-template-columns: 1fr; }
+  .vb-steps { gap: 34px; }
+  .vb-steps li { padding-right: 0; }
+}
+@media (max-width: 560px) {
+  .vb-uses { grid-template-columns: 1fr; }
+  .vb-uses a { min-height: 0; }
+}
